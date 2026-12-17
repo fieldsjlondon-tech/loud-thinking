@@ -7,6 +7,6 @@
 .nlframe iframe{position:absolute;left:0;top:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none;background:#fff}
 .nlname{display:block;font-size:13px;margin-top:6px}
 @media (max-width:640px){.nlgrid{gap:18px 12px}.nlname{font-size:14px}.nlframe iframe{width:300%;height:300%;transform:scale(.3334)}}
-/* Flow and Order of marking are wide pictures: a wider frame, so no blank space beneath */
-.nltile:nth-child(n+3) .nlframe{aspect-ratio:16/10}
+/* every frame square; each picture centred in its frame (17 December 2026, Sarah-Jane) – see html.embed in nl-common.css */
 @media (max-width:640px){.nlgrid{grid-template-columns:1fr;gap:26px}.nlframe iframe{width:200%;height:200%;transform:scale(.5)}}
+.nlname{text-align:center}

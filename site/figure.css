@@ -740,3 +740,12 @@ html.phone .figbar .fbtns{flex-wrap:wrap;justify-content:flex-end;min-width:0;ma
 .ctpriv{flex:1 1 100%;margin:4px 0 0;text-align:center;font-family:"SJF Hand",var(--sans);font-size:20px;line-height:1.4;letter-spacing:.01em;color:#000;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
 @media (max-width:640px){.ctpriv{font-size:16px;text-align:left}}
 .ctpriv a{color:#000;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+/* the tools page's two links, and Privacy alone to the right (17 December 2026, Sarah-Jane) */
+.ctlinks{flex:1 1 auto;margin:10px 0 0;font-family:"SJF Hand",var(--sans);font-size:20px;line-height:1.6;color:#000;-webkit-text-stroke:.6px #000}
+.ctlinks a{color:#000;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.ctpriv{flex:0 0 auto;align-self:flex-end;text-align:right}
+@media (max-width:640px){.ctlinks{font-size:16px}.ctpriv{text-align:right}}
+/* "research, performed" over a picture (17 December 2026, Sarah-Jane: unreadable over the pictures). A colour that changes
+   with the picture behind (difference blending) can't reach the pictures through the cover's layers, so the black hand
+   gets a soft white edge instead – readable on any picture, still black ink */
+.cover .ctp .ctag{text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 7px #fff,0 0 10px #fff}

@@ -81,3 +81,5 @@ h1.rtitle a.tlink:focus-visible{outline:2px solid #000;outline-offset:4px}
 html.embed .rwrap>*:not(.rfig),html.embed .rzoom,html.embed .rconn{display:none!important}
 html.embed .rwrap{padding:0;max-width:none}
 html.embed body{overflow:hidden}
+/* room above and below the picture (17 December 2026), not on phones, where the picture fills the screen */
+html:not(.embed):not(.rphone) .rfig{margin:40px 0 44px}

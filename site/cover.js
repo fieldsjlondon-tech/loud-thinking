@@ -42,6 +42,7 @@ function next(){if(i<pages.length-1) show(i+1); else close();}
 cover.addEventListener('click',function(ev){
   if(ev.target.closest('.cskip')){ev.preventDefault(); close(); return;}
   var db=ev.target.closest('.cdotb'); if(db){ev.preventDefault(); show(+db.getAttribute('data-page')); return;}
+  if(ev.target.closest('.ctgo')){ev.preventDefault(); close(); return;} /* "Make marks and comments here" (17 December 2026) closes the cover onto the figure */
   if(ev.target.closest('a')) return; /* links inside a page work as links */
   next();
 });

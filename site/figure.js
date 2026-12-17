@@ -813,7 +813,7 @@ function drawNarrow(){
   var cap=caption()+(LONG?' On this screen the plate is turned a quarter turn: time runs downwards and each strand is a column.':''), cut=cap.indexOf('. ')+1, cf=document.getElementById('capFirst'), cr=document.getElementById('capRest');
   syncTitle();
   if(cf&&cf.textContent!==BARAD_LINE) cf.textContent=BARAD_LINE;
-  var stm=document.getElementById('statement'); if(cr&&stm&&!tpage&&!cr.innerHTML){ var sl0=document.getElementById('slink'); var sm0=document.getElementById('smail'); cr.innerHTML=stm.innerHTML+(sl0?'<p class="slink">'+sl0.innerHTML+'</p>':'')+(sm0?'<p class="slink">'+sm0.innerHTML+'</p>':''); }
+  var stm=document.getElementById('statement'); if(cr&&stm&&!tpage&&!cr.innerHTML){ var sl0=document.getElementById('slink'); var sm0=document.getElementById('smail'); cr.innerHTML=stm.innerHTML+(sl0?'<p class="slink">'+sl0.innerHTML+'</p>':'')+(sm0?'<p class="slink">'+sm0.innerHTML+'</p>':'')+(document.getElementById('scode')?'<p class="slink">'+document.getElementById('scode').innerHTML+'</p>':''); }
   if(!laneCol) return;
   if(fitMode||LONG||PHONE){if(laneCol.innerHTML){laneCol.innerHTML='';laneCol._h='';}return;}
   var L=LY, v=view, o=['<svg xmlns="http://www.w3.org/2000/svg" width="'+L.plotL+'" height="'+L.h+'" viewBox="0 0 '+L.plotL+' '+L.h+'">'];
@@ -2256,7 +2256,8 @@ function fitPage(){if(!tpage) return;
   if((PHONE?'p':'d')!==tLay){tSetLay(); [].slice.call(tinner.children).forEach(function(c){if(c!==tsvg) c.remove();}); tsvg.insertAdjacentHTML('beforebegin',pageHTML()); tpage.classList.toggle('tphone',tLay==='p'); tKey=''; tdraw();}
   var home=NF?document.getElementById('capRest'):tHome; if(home&&tpage.parentNode!==home) home.appendChild(tpage);
   var sl=document.getElementById('slink'); if(sl&&tpage.nextSibling!==sl) tpage.parentNode.insertBefore(sl,tpage.nextSibling);
-  var sm=document.getElementById('smail'); if(sm&&sl&&sl.nextSibling!==sm) sl.parentNode.insertBefore(sm,sl.nextSibling); /* the email line for images follows the link */ /* the link to more information follows the page, outside it, so it stays clickable and moves no marks */
+  var sm=document.getElementById('smail'); if(sm&&sl&&sl.nextSibling!==sm) sl.parentNode.insertBefore(sm,sl.nextSibling);
+  var sc=document.getElementById('scode'); if(sc&&sm&&sm.nextSibling!==sc) sm.parentNode.insertBefore(sc,sm.nextSibling); /* the code download follows (17 December 2026) */ /* the email line for images follows the link */ /* the link to more information follows the page, outside it, so it stays clickable and moves no marks */
   var cw=tpage.parentNode?tpage.parentNode.clientWidth:TW; if(!cw) return;
   tScale=Math.min(1,cw/TW); tinner.style.transform='scale('+tScale+')';
   var h=tinner.offsetHeight; tpage.style.height=Math.ceil(h*tScale)+'px';
