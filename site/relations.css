@@ -1,0 +1,83 @@
+/* Loud Thinking – relations view (20 November 2026). Same two inks as the figure: black print, deep red hand. */
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:#fff;color:#000;font:13px/1.45 var(--sans)}
+.ser{font-family:var(--serif)}.it{font-style:italic}
+.rwrap{max-width:1100px;margin:0 auto;padding:18px 16px 28px}
+h1{font-weight:400;font-size:26px;margin:0 0 6px}
+.rsub{margin:0 0 6px;max-width:70ch}
+.rnav{margin:0 0 10px;font-size:12px}
+.rnav a,a{color:#000}
+.rfig{position:relative;width:100%;border-top:1px solid #000;border-bottom:1px solid #000}
+.rfig svg{display:block;width:100%;height:auto}
+.rfig [data-n]{cursor:pointer}
+.rfig [data-n]:focus{outline:none}
+.rfig [data-n]:focus-visible .hit{stroke:#000;stroke-dasharray:2 2;stroke-width:1}
+.rsum{font-size:11.5px;margin:8px 0 6px;max-width:80ch}
+.rkey{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:11px;align-items:center}
+.rkey span{display:inline-flex;align-items:center;gap:6px}
+.rtip{position:fixed;z-index:20;pointer-events:none;background:#fff;border:1px solid #000;padding:7px 9px;max-width:300px;font:11px/1.4 var(--sans);display:none}
+.rtip .ty{font-size:10px;letter-spacing:.05em}
+.rtip .to{font:italic 14px/1.25 var(--serif);margin:2px 0}
+.rtip .te{margin:2px 0}
+.rtip .tn{font-size:10px;margin-top:3px}
+@media (hover:none) and (pointer:coarse){.rtip{pointer-events:auto}}
+@media (max-width:640px){html,body{font-size:14px}h1{font-size:22px}.rsum,.rkey,.rnav{font-size:13px}.rtip{font-size:14px;max-width:86vw}}
+/* movement (20 November 2026): a thing's own relations stay strong while the rest steps back; zoom; touch */
+.rfig svg{touch-action:pan-y}
+.rfig.zoomed svg{touch-action:none;cursor:grab}
+.rfig [data-n]{touch-action:none;cursor:grab}
+.rfig svg .nodes g,.rfig svg .edges line{transition:opacity .2s,stroke-opacity .2s}
+.rfig svg.focus .nodes g:not(.on){opacity:.12}
+.rfig svg.focus .edges line:not(.on){stroke-opacity:.05}
+.rfig svg.focus .edges line.on{stroke-opacity:1;stroke-width:1.4}
+.rzoom{position:absolute;top:6px;right:0;display:flex;gap:4px}
+.rzoom button{font:12px/1 var(--sans);background:#fff;border:0;border-bottom:1px dotted #000;padding:6px 6px;cursor:pointer;color:#000}
+@media (max-width:640px){.rzoom button{min-width:44px;min-height:44px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.rfig svg .nodes g,.rfig svg .edges line{transition:none}}
+/* Connect in this view (22 November 2026) */
+.rzoom .rconnect{display:inline-flex;align-items:center;gap:5px}
+.rzoom .rconnect[aria-pressed="true"]{border-bottom:2px solid #000}
+.rico{height:14px;width:auto;max-width:40px;object-fit:contain;display:inline-block;pointer-events:none}
+.rconn{border:1px solid #000;padding:8px 10px;margin:0 0 8px;font:13px/1.45 var(--sans)}
+.rconn p{margin:0 0 4px}
+.rconn button{font:inherit;background:none;border:0;border-bottom:1px dotted #000;padding:4px 2px;cursor:pointer;color:#000;margin-left:6px}
+.rform label{display:block;margin:6px 0;font-size:12px}
+.rform textarea,.rform input{display:block;width:100%;box-sizing:border-box;font:13px/1.4 var(--sans);border:1px solid #000;padding:4px;margin-top:2px}
+.rform .hp{position:absolute;left:-9999px;width:1px;height:1px}
+.rmsg{font-size:12px}
+.rfig.connecting [data-n]{cursor:crosshair}
+/* phones: the buttons sit in a row above the picture rather than over its corner, so none run off the edge */
+@media (max-width:640px){.rzoom{position:static;justify-content:flex-end;flex-wrap:wrap;margin-bottom:4px}
+  .rconn,.rform textarea,.rform input{font-size:16px}.rform label{font-size:14px}.rconn button{min-height:44px}}
+/* phones (23 November 2026): the picture first – no words on the page, the picture fills the screen and moves under a
+   finger; the summary and key stay for screen readers only */
+html.rphone,html.rphone body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.rphone .rwrap{padding:8px 10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+html.rphone h1{font-size:20px;margin:0;flex:1}
+html.rphone .rnav{margin:0;font-size:14px}
+html.rphone .rsub,html.rphone .rkey{display:none}
+html.rphone .rsum{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.rphone .rfig{flex-basis:100%;border:0}
+html.rphone .rfig svg{touch-action:none}
+html.rphone .rconn{flex-basis:100%}
+html.rphone .rfig{display:flex;flex-direction:column}
+html.rphone .rzoom{order:-1;margin:2px 0 0}
+/* no rules between sections (23 November 2026) – space instead; the tooltip keeps its edge as it sits over the picture */
+.rfig{border-top:0;border-bottom:0;margin:14px 0}
+.rzoom button{border-bottom:0}
+.rzoom button:hover{text-decoration:underline;text-underline-offset:3px}
+.rzoom .rconnect[aria-pressed="true"]{border-bottom:0;text-decoration:underline solid 1.5px;text-underline-offset:3px}
+.rconn{border:0;padding:8px 0}
+.rconn button{border-bottom:0;text-decoration:underline;text-underline-offset:3px}
+/* the title: her drawn "Loud Thinking" in black (23 November 2026) */
+h1.rtitle{margin:0 0 8px;line-height:0}
+h1.rtitle img{height:30px;width:auto;max-width:100%}
+html.rphone h1.rtitle img{height:22px}
+.lim{font-size:11px;line-height:1.4;margin:3px 0 6px}
+@media (max-width:640px){.lim{font-size:13px}}
+h1.rtitle a.tlink{display:inline-block;text-decoration:none}
+h1.rtitle a.tlink:focus-visible{outline:2px solid #000;outline-offset:4px}
+/* shown small on the four-version page (6 December 2026): only the picture */
+html.embed .rwrap>*:not(.rfig),html.embed .rzoom,html.embed .rconn{display:none!important}
+html.embed .rwrap{padding:0;max-width:none}
+html.embed body{overflow:hidden}

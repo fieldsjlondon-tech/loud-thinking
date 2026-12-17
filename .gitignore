@@ -1,0 +1,28 @@
+# macOS hidden files (the project lives on an external drive)
+._*
+.DS_Store
+.AppleDouble
+.Spotlight-V100
+.Trashes
+
+# local tooling
+node_modules/
+.netlify/
+.env
+*.log
+
+# this app's local settings
+.claude/settings.local.json
+
+# test screenshots (not deployed: Netlify publishes site/ only)
+screenshots/
+
+# original images for the plate (converted copies in site/images/plate/ are deployed)
+images/plate/*
+!images/plate/README.txt
+
+# per-mark exports (visitors' contributions and names – kept on this Mac only)
+exports/
+
+# local preview copy of the live marks (removed before every deploy)
+site/_live-sample.json

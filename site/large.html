@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB" class="large">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loud Thinking – large view</title>
+<link rel="stylesheet" href="figure.css">
+</head>
+<body class="large" data-large="1">
+<div class="wrap">
+<h1 class="sr">Loud Thinking</h1>
+<div class="pbar" id="pbar" role="toolbar" aria-label="Pages"><button class="tab" data-page="figure" aria-pressed="true">Figure</button><button class="tab" data-page="choices" aria-pressed="false">Choices</button><button id="plateMode" title="The plate the usual way round, scrolling sideways">Full plate</button></div>
+<div class="rotnote" id="rotnote" hidden><span>Turn your phone sideways to mark the figure.</span><button id="rotX" aria-label="Dismiss this note">×</button></div>
+<div class="layout">
+<div class="main">
+<div class="figbar" id="figbar"><span class="cutline" id="cutLine" aria-live="polite"></span><span class="toolprompt" id="toolPrompt" hidden role="status" aria-live="polite"><span id="toolPromptText"></span> <button id="toolDone">Done</button></span><span class="fbtns"><button id="othersBtn" aria-pressed="false" hidden>Show other marks</button><button id="figOnlyBtn" aria-pressed="false" title="Hide the controls and enlarge the figure">Figure only</button><button id="fullBtn" hidden title="Fill the whole screen with the figure">Fullscreen</button></span></div>
+<div class="figwrap" id="figwrap">
+  <div class="hscroll" id="hscroll"><div class="plate" id="plate"><div class="lanecol" id="lanecol" aria-hidden="true"></div><div id="fig" class="hand"></div></div></div>
+  <div class="pop" id="pop" role="dialog" aria-label="Mark"></div>
+  <div class="imgview" id="imgview" role="dialog" aria-modal="true" aria-label="Image" hidden><div class="ivbox"><button class="ivx" aria-label="Close the image">×</button><img alt="" decoding="async"><div class="ivcap"></div></div></div>
+</div>
+<div class="figctl" id="figctl" role="toolbar" aria-label="Figure"><button data-proxy="playBtn" aria-pressed="false">Play</button><button data-proxy="rippleBtn" aria-pressed="false">Ripple</button><button data-proxy="turnBtn" aria-pressed="false">Turn</button><button data-proxy="figOnlyBtn">Show controls</button><button data-proxy="fullBtn" hidden>Fullscreen</button></div>
+<div class="mbar" id="mbar" role="toolbar" aria-label="Plate"><button id="fitBtn" aria-pressed="false" title="Show the whole plate at once">Fit</button><button id="connectBtn" aria-pressed="false">Connect</button><button id="drawBtn" aria-pressed="false">Draw</button><button data-mtool="query" aria-pressed="false">Query</button><button id="connectDone" hidden>Done</button><label class="sel mmarks"><select id="mMarks" class="marksview" aria-label="Which marks to show"><option value="all">Everyone’s marks</option><option value="mine">My marks (this browser)</option><option value="none">No marks</option></select></label><span class="mvnote" hidden>Only marks made in this browser – marks you made on other devices won’t show.</span><span class="status" id="connectMsg" role="status" aria-live="polite"></span><span class="status" id="fstatus"></span></div>
+<p class="phonenote"><span>Scribbling on these notes works on a computer or tablet.</span><button class="pnoteX" aria-label="Close this note">×</button></p>
+<details class="capbox" id="capbox"><summary><i class="ser" id="capTitle"></i> <span id="capFirst"></span></summary><div id="capRest"></div></details>
+<div class="figcap" id="figcap">
+<p class="ptitle"><i class="ser" id="figTitle">‘Thinking’ through sources via the apparatus: an interference figure, 1879–Now</i></p>
+<p class="credit">The diffraction figure follows Barad (2007).</p>
+<div class="statement" id="statement">
+<p>There would be no digital revolution without the revolution in physics that preceded it in the early twentieth century. (Its other root is logic – Boole, Turing, Shannon’s relay circuits, early Wittgenstein, even.) The digital and the cybernetic began together, around 1950 – Wiener’s <i>Cybernetics</i> and Shannon’s theory of information both appeared in 1948, a generation after relativity (1905–15) and quantum mechanics (1925–26) had begun to challenge notions of what was possible. The popular science writer, Carlo Rovelli, who – surprisingly perhaps – finds a way to marry relativity and quantum mechanics, often says that the world has not yet digested the implications of 20th- and 21st-century science. It has, however, digested the earlier scientific revolution – the one triggered by Copernicus and Newton – so thoroughly that the knowledge that grew from it now seems like common sense, while the knowledge still emerging from twentieth-century science remains bizarre and alien. N. Katherine Hayles argues in <i>How We Became Posthuman</i> (1999, p. 25) that when working with computers, we internalise a different model of meaning, not only conceptually but bodily: “I absorb through my fingers as well as my mind.” Text, pictures and audio become fluid, changeable, no longer rigidly fixed to objects. I would go further: every time we use digital technology, we rehearse something of what that physics describes – relativity, superposition, entanglement, reality as an always-unfolding process. Perhaps this is how we are indeed digesting the peculiar science Rovelli describes. Using the technology has significantly changed what we expect and how we interact with each other and with the universe of which we are a part.</p>
+<p><i>Loud Thinking</i>, an illustration of time and events, drawn as waves <em>and</em> lines (as opposed to waves <em>instead</em> of lines) is an attempt to envision something of those changes, both as a representation and through interaction.</p>
+<p>Visitors are invited to mark the plate or this statement, ask questions, or suggest additions. On a phone the figure is for reading; marking works on a computer or tablet.</p>
+<p class="signoff">(Sarah-Jane Field, 2026)</p>
+</div>
+<p class="slink" id="slink">For more information: <a href="https://sjffieldscribbles.uk/category/loudthinking/" target="_blank" rel="noopener noreferrer">sjffieldscribbles.uk/category/loudthinking</a></p>
+<p class="slink" id="smail">Images are welcome. To keep the privacy notice simple, please email them to <a href="mailto:info@sarahjanefield.co.uk?subject=Image%20for%20Loud%20Thinking">info@sarahjanefield.co.uk</a> rather than uploading them here.</p>
+</div>
+</div>
+<aside class="side" id="side" aria-label="Controls">
+<div class="bar" role="toolbar" aria-label="Figure controls">
+  <div class="group" id="penGroup"><span class="glabel">Pen layer</span>
+    <p class="drawprompt">This project began life as a series of notes I made in preparation for a short talk. My notes detailed thoughts, questions, possible routes. Anyone is welcome – encouraged, even – to intervene: to join things up, add their own ideas, correct me (feel free! I’m so often wrong), agree, castigate, draw or doodle. You can’t break anything, and you can delete your marks if you change your mind. Non-linear versions available <a href="nonlinear.html">here</a> – to add marks, use this page.</p>
+    <p class="pinchline">Pinch to zoom, then tap Pen to draw.</p>
+    <div class="drawrow"><button data-tool="pen" aria-pressed="false" class="penbig"><img src="images/icons/pen.png" alt="" class="tico">Pen</button><button id="undoBtn" disabled><img src="images/icons/undo.png" alt="" class="tico">Undo</button><button id="redoBtn" disabled><img src="images/icons/redo.png" alt="" class="tico">Redo</button><button id="moreBtn" aria-expanded="false" aria-controls="moreTools">More tools…</button><button id="howBtn" class="howbtn" aria-expanded="false" aria-controls="howPanel">How it works</button><span class="status" id="status" role="status" aria-live="polite"></span></div>
+    <div class="howpanel" id="howPanel" hidden>
+      <p><img src="images/icons/pen.png" alt="" class="tico"><b>Pen</b> – draw. Each line is saved as soon as you lift the pen. A line that starts or ends near an entry attaches to it, and a line attached at both ends sends out ripples. A click or tap without drawing reads what is under it.</p>
+      <p><img src="images/icons/note.png" alt="" class="tico"><b>Note</b> – click a mark to leave words on it in either direction, or change its arrows; click empty space to place a note on its own. Notes allow for 400 characters (and so do the words on a line, each way). If you need more, create a series of notes or scribbles, numbered 1/2, 2/2…, or share a link to a published document.</p>
+      <p><img src="images/icons/move.png" alt="" class="tico"><b>Move</b> – drag your own marks and notes that aren’t attached to an entry.</p>
+      <p><img src="images/icons/eraser.png" alt="" class="tico"><b>Eraser</b> – hold it down and rub across your own marks: each one it passes over is taken out, whole. Other people’s marks are left alone. Undo brings back everything one rub took. Or click a mark to open it and press the Delete key.</p>
+      <p><img src="images/icons/hand.png" alt="" class="tico"><b>Hand</b> – read and move around the figure. Zoom in with <b>+</b> and <b>−</b> (or ⌘/Ctrl + scroll on the figure), then drag with Hand to move around; <b>Fit</b> shows the whole plate again.</p>
+      <p><img src="images/icons/connect.png" alt="" class="tico"><b>Connect</b> – click or tap anything, then anything else, to join them: dots, lines, scribbles, washes, notes and images, on the plate or on the writing. Two dots make a two-way reading that sends out ripples. Where one end is on the plate and the other on the writing, each end shows a small red ring, and its pop-up says what it is connected to.</p>
+      <p><img src="images/icons/query.png" alt="" class="tico"><b>Query</b> – click a strand at a year to suggest something that belongs there.</p>
+      <p><img src="images/icons/undo.png" alt="" class="tico"><b>Undo</b> takes back your last change. You can change or erase only your own marks.</p>
+    </div>
+    <div class="savednote" id="savedNote" hidden><p><span id="savedText">Your mark is saved.</span> <button id="seeOthers" class="inline">See other people’s marks?</button></p><label class="signlabel" for="signName">Sign your marks? (a pseudonym is fine – or leave blank)</label><input id="signName" class="txt" maxlength="60" autocomplete="off"></div>
+    <div class="moretools" id="moreTools" hidden>
+      <p class="toolhint" id="toolHint" role="status" aria-live="polite"></p>
+      <div class="toolrow"><button data-tool="pen" aria-pressed="false"><img src="images/icons/pen.png" alt="" class="tico">Pen</button><button data-tool="note" aria-pressed="false"><img src="images/icons/note.png" alt="" class="tico">Note</button><button data-tool="move" aria-pressed="false"><img src="images/icons/move.png" alt="" class="tico">Move</button><button data-tool="erase" aria-pressed="false"><img src="images/icons/eraser.png" alt="" class="tico">Eraser</button><button data-tool="connect" aria-pressed="false"><img src="images/icons/connect.png" alt="" class="tico">Connect</button><button data-tool="hand" aria-pressed="true"><img src="images/icons/hand.png" alt="" class="tico">Hand</button><span class="zoomset"><button data-zoom="out" aria-label="Zoom out" title="Zoom out"><img src="images/icons/minus.png" alt="" class="zico"></button><button data-zoom="in" aria-label="Zoom in" title="Zoom in"><img src="images/icons/plus.png" alt="" class="zico"></button><button data-zoom="fit" aria-label="Fit" title="Fit"><img src="images/icons/fit.png" alt="" class="zico"></button></span></div>
+      <div class="toolrow"><button id="arrowBtn" aria-pressed="true" title="Arrowheads for new marks">Arrows: both ends</button><button id="clearBtn" title="Delete all of your own marks">Clear mine…</button></div>
+      <div class="group" id="queriesGroup"><span class="glabel">Queries</span><button data-tool="query" aria-pressed="false"><img src="images/icons/query.png" alt="" class="tico">Query</button><button id="queriesBtn" aria-expanded="false" aria-controls="panel">Queries…</button></div>
+    </div>
+  </div>
+  <div class="group"><span class="glabel">Play</span>
+    <button id="playBtn" class="iconbtn" aria-pressed="false" aria-label="Play" title="Play"><img class="pico" src="images/cover/play.png" alt=""></button><button id="rippleBtn" class="iconbtn" aria-pressed="false" aria-label="Ripple" title="Ripple"><img class="pico" src="images/icons/ripple.png" alt=""></button><button id="turnBtn" class="iconbtn" aria-pressed="false" aria-label="Turn" title="Turn"><img class="pico" src="images/icons/turn.png" alt=""></button>
+    <input type="range" id="scrub" min="1879" max="2026" step="0.1" value="2026" aria-label="Year">
+    <span class="status" id="yearOut" style="min-width:3em">2026</span>
+  </div>
+  <div class="group" id="strandGroup"><span class="glabel">Sources</span><span class="ghint">(Click to remove or restore named layers)</span></div>
+  <div class="group fold" id="cutGroup"></div>
+  <div class="group" id="showGroup"></div>
+  <div class="group viewgroup"><span class="glabel">View</span>
+    <button data-zoom="out" aria-label="Zoom out" title="Zoom out"><img src="images/icons/minus.png" alt="" class="zico"></button><button data-zoom="in" aria-label="Zoom in" title="Zoom in"><img src="images/icons/plus.png" alt="" class="zico"></button><button data-zoom="fit" class="zfit" aria-label="Fit" title="Fit"><img src="images/icons/fit.png" alt="" class="zico"></button>
+  </div>
+  <div class="group"><span class="glabel">Export</span>
+    <button id="exLayerSvg">Layer SVG</button><button id="exLayerJson" title="Every mark on the figure, as a file that can be imported again">Layer JSON</button>
+    <label class="btn">Import JSON<input type="file" id="imJson" accept="application/json,.json"></label>
+    <button id="exFigSvg">Figure SVG</button><button id="exFigPng">Figure PNG</button>
+  </div>
+</div>
+<div id="panel" class="panel" hidden></div>
+<p class="share" style="margin:6px 0 8px;font-size:12px">Marks you make are saved to this shared figure, under the name you give or as “Anonymous”, and anyone who visits can see them. This browser keeps a random token so that only you can change or delete your marks, and remembers whether “More tools…” is open. There are no cookies and no other identifiers. <b>Layer JSON</b> downloads a copy of every mark; <b>Import JSON</b> adds a saved file back. The site keeps three daily totals – page opens, visits that include a mark, and visits that open “More tools…” – with nothing about who you are and no time beyond the date. <a href="https://sarahjanefield.com/privacy-cookies" target="_blank" rel="noopener">Privacy notice</a></p>
+<p class="share" style="margin:0 0 8px;font-size:12px"><i class="ser">Loud Thinking</i> was coded in conversation with an LLM agent.</p>
+<div class="hint" id="hintline"></div>
+</aside>
+</div>
+<div id="keyfig" style="margin-top:12px"></div>
+
+</div>
+<div id="tip" role="tooltip"></div>
+<div class="pfloat" id="pfloat" aria-label="Figure"><span class="pmsg" id="pmsg" role="status" aria-live="polite"></span><button id="pUndo" disabled>Undo</button><button id="pDone" hidden>Done</button><button id="pOthers" hidden>Show other marks</button><button id="pCtl" aria-expanded="false" aria-controls="povl">Controls</button><span class="pnote"><span>Scribbling on these notes works on a computer or tablet.</span><button class="pnoteX" aria-label="Close this note">×</button></span></div>
+<div class="povl" id="povl" hidden role="dialog" aria-label="Controls"><div class="povlhead"><span class="ser">Controls</span><button id="povlClose">Close</button></div><div id="povlBody"></div></div>
+<script src="figure.js"></script>
+</body>
+</html>

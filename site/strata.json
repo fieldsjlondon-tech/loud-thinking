@@ -1,0 +1,21 @@
+{
+ "about": "Strata of the plate, oldest first – for the Depth view. Each records an arrangement of the plate and the date it ended. Marks are not copied here: they stay live records (so Erase still removes them completely) and belong to the stratum in force when they were made (created on or before its end date).",
+ "strata": [
+  {
+   "n": 1,
+   "ended": "2026-11-18",
+   "title": "Seven sources: an interference figure, 1879–2026",
+   "units": "plate units: x = year, y = lane (0 at top); the plate was 64 units high",
+   "lanes": [
+    { "strand": "Relativity", "y": 5, "line": "solid" },
+    { "strand": "Quantum mechanics", "y": 14, "line": "dashed" },
+    { "strand": "McLuhan", "y": 23, "line": "dotted" },
+    { "strand": "Flusser", "y": 32, "line": "dash-dot" },
+    { "strand": "Kittler", "y": 41, "line": "double line" },
+    { "strand": "Rovelli", "y": 50, "line": "long dash" },
+    { "strand": "Barad", "y": 59, "line": "dash-dot-dot" }
+   ],
+   "changed_after": "Kittler's line removed (points and waves kept, at the same height); Wittgenstein, Derrida (no line) and Kirby added in lanes below Barad; the seven lanes kept their places, so no mark moved; a shaded band for the linguistic turn and return; title changed to ‘Thinking’ through sources via the apparatus."
+  }
+ ]
+}

@@ -1,0 +1,742 @@
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--fs-small:0.875rem;--fs-body:1rem;--fs-h3:clamp(1rem,0.95rem + 0.25vw,1.125rem);--fs-h2:clamp(1.125rem,1rem + 0.6vw,1.375rem);--fs-h1:clamp(1.5rem,1.2rem + 1.4vw,2rem);--lh:1.5}
+html,body{margin:0;background:#fff;color:#000}
+body{font:12px/1.4 var(--sans)}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 16px 40px;box-sizing:border-box}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bar{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;border-top:1px solid #000;padding:8px 0 4px;margin:10px 0 8px}
+.group{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.glabel{font-size:10.5px;margin-right:2px}
+.glabel::after{content:":"}
+/* plain text buttons: a dotted underline says "can be pressed", a solid one says "on" */
+button,label.btn{font:11px/1.2 var(--sans);background:none;color:#000;border:0;border-radius:0;padding:4px 4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:24px;box-sizing:border-box;text-decoration:underline dotted 1px;text-underline-offset:3px}
+button:hover,label.btn:hover{text-decoration-style:solid}
+button[aria-pressed=true]{background:none;color:#000;text-decoration:underline solid 1.5px;text-underline-offset:3px}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible,label.btn:focus-within{outline:2px solid #000;outline-offset:2px}
+.strandbtn,.strandbtn[aria-pressed=true]{text-decoration:none}
+.strandbtn:hover span{text-decoration:underline dotted 1px;text-underline-offset:3px}
+.strandbtn[aria-pressed=false] span{text-decoration:line-through}
+.strandbtn[aria-pressed=false] svg{visibility:hidden}
+.strandbtn svg{display:block}
+.status{font-size:10px;min-width:9em}
+.figwrap{position:relative}
+#fig{user-select:none;-webkit-user-select:none}
+.pop,.pop *{user-select:text;-webkit-user-select:text}
+.pop .q{font:italic 13px/1.3 var(--serif);margin:0 0 3px}
+#fig .stage{position:relative;perspective:4200px;perspective-origin:50% 45%;overflow:hidden}
+#fig .scene{position:relative;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
+#fig svg,#keyfig svg{display:block;width:100%;height:auto}
+#fig svg.layer,#fig svg.top{position:absolute;left:0;top:0;pointer-events:none}
+#fig svg.layer *{pointer-events:auto}
+#fig svg.top{pointer-events:none}
+#fig svg.top [data-scrub]{pointer-events:all}
+#fig.turned svg.layer [data-node],#fig.turned svg.layer [data-stroke]{pointer-events:none}
+#fig.pen svg,#fig.pen{touch-action:none;cursor:crosshair}
+#fig.hand svg{cursor:grab}
+#fig.erase svg,#fig.note svg{cursor:pointer}
+#fig.move svg,#fig.move{touch-action:none;cursor:move}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#fff;border:1px solid #000;padding:7px 9px;max-width:300px;font:11px/1.4 var(--sans);display:none}
+#tip .ty{font-size:10px;letter-spacing:.05em}
+#tip .to{font:italic 14px/1.25 var(--serif);margin:2px 0}
+#tip .te{margin:2px 0}
+#tip .tn{font-size:10px;margin-top:3px}
+#tip .ts{font-size:10px;margin-top:5px;display:flex;align-items:center;gap:6px}
+#tip .tb{margin-top:6px;padding-top:5px;border-top:1px solid #000}
+.pop{position:absolute;z-index:15;background:#fff;border:1px solid #000;padding:8px;font:11px/1.4 var(--sans);width:320px;max-width:calc(100vw - 32px);max-height:80vh;overflow:auto;box-sizing:border-box;display:none}
+.pop .nl{display:block;font-size:10px;letter-spacing:.04em;margin:6px 0 2px}
+.pop textarea{width:100%;box-sizing:border-box;font:12px/1.35 var(--sans);border:1px solid #000;border-radius:0;padding:4px;resize:vertical;min-height:52px}
+.pop .row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.pop p{margin:0 0 4px}
+.hint{font-size:10px;margin-top:6px}
+input[type=file]{display:none}
+html.large,body.large{height:100%;overflow:hidden}
+body.large .hint,body.large .bar,body.large #keyfig,body.large .share{display:none}
+body.large .wrap{max-width:none;padding:0}
+input[type=range]{accent-color:#000;width:150px}
+/* shared saving */
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.pop .txt{width:100%;box-sizing:border-box;font:12px var(--sans);border:1px solid #000;border-radius:0;padding:4px}
+.pop .err{color:#000;font-weight:bold;margin:3px 0 0;min-height:0}
+.pop .err:empty{display:none}
+.pop a,.share a{color:#000}
+.ser{font-family:var(--serif)}
+.chip{display:inline-block;width:10px;height:10px}
+.status[data-kind=err]{font-weight:bold}
+.status[data-kind=err]::before{content:"⚠ "}
+@media (max-width:640px){.bar{gap:8px 12px}.status{min-width:0;flex-basis:100%}}
+/* step 2: the cut, the panel, entries */
+label.sel{display:inline-flex;align-items:center;gap:4px;font-size:10.5px}
+select,.eform input,.eform textarea{font:11px var(--sans);color:#000;background:#fff;border:1px solid #000;border-radius:0;padding:3px 4px;min-height:24px;box-sizing:border-box}
+select{border:0;border-bottom:1px dotted #000}
+select{-webkit-appearance:none;appearance:none;padding-right:14px;background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 8px) 50%,calc(100% - 4px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+select:focus-visible,.eform input:focus-visible,.eform textarea:focus-visible{outline:2px solid #000;outline-offset:1px}
+.panel{border-bottom:1px solid #000;padding:4px 0 14px;margin:0 0 8px;max-width:960px}
+.panel .ph{font:italic 20px/1.2 var(--serif);margin:6px 0 4px}
+.panel .ph3{font:italic 15px/1.2 var(--serif);margin:12px 0 4px}
+.panel .meta{font-size:10px}
+.panel ul.cuts{list-style:none;margin:0;padding:0}
+.panel ul.cuts li{padding:5px 0;border-top:1px solid #000;font-size:11.5px}
+.panel ul.cuts li button{margin-right:6px;vertical-align:baseline}
+.eform{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 14px;margin-top:6px}
+.eform label{display:flex;flex-direction:column;gap:2px;font-size:10.5px}
+.eform .wide{grid-column:1/-1}
+.eform textarea{min-height:52px;resize:vertical}
+.eform .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.eform .err{font-weight:bold;margin:0}
+.eform .err:empty{display:none}
+.eform .consent,.eform .consent a{font-size:11px;color:#000;margin:0}
+body.large .panel{display:none}
+@media (max-width:640px){label.sel{flex-basis:100%;justify-content:space-between}.eform{grid-template-columns:1fr}}
+/* phones and touch screens – nothing below applies to a desktop window wider than 640px.
+   html.nf: the figure's container is narrower than 640px. html.touch: a touch screen with no hover. */
+.gtoggle,.mbar,.capbox,.lanecol{display:none}
+html.nf .hscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+html.nf .plate{position:relative}
+html.nf .lanecol{display:block;position:sticky;left:0;width:0;height:0;z-index:3;pointer-events:none}
+html.nf .lanecol svg{position:absolute;left:0;top:0;display:block}
+html.nf .lanecol.off{visibility:hidden}
+html.nf .mbar,html.touch .mbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+html.nf .mbar button,html.touch .mbar button{min-height:36px;padding:6px 12px;font-size:12px}
+html:not(.nf) #fitBtn,html:not(.touch) #connectBtn,html:not(.touch) #drawBtn{display:none}
+.mbar #connectDone{font-weight:bold}
+.mbar .status{min-width:0;flex:1 1 12em;font-size:11px}
+.mbar.active{position:sticky;bottom:0;z-index:10;background:#fff;border-top:1px solid #000;padding:6px 0}
+html.nf .capbox{display:block;margin:10px 0 0;font-size:12px;line-height:1.45}
+html.nf .capbox summary{cursor:pointer}
+html.nf .capbox summary::after{content:" More…";text-decoration:underline}
+html.nf .capbox[open] summary::after{content:" Less"}
+html.nf .capbox p{margin:4px 0 0}
+html.nf:not(.long) .group.fold>.glabel{display:none}
+html.nf:not(.long) .gtoggle{display:inline-flex;font-size:12px;min-height:36px}
+html.nf .gtoggle::after{content:"▸"}
+html.nf .gtoggle[aria-expanded=true]::after{content:"▾"}
+html.nf:not(.long) .group.fold:not(.open)>:not(.gtoggle):not(.status){display:none!important}
+html.nf .group.fold{flex-basis:100%}
+#fig.connect,#fig.connect svg{touch-action:manipulation;cursor:pointer}
+body.large .mbar,body.large .capbox{display:none!important}
+.mbar [hidden]{display:none!important}
+html.nf [data-zoom=fit]{display:none}
+html.touch input,html.touch textarea,html.touch select,html.touch .pop textarea,html.touch .pop .txt{font-size:16px}
+/* narrow screens: the page bar; the long view (turned plate) with Figure and Choices pages */
+.pbar,#mLayer,#fstatus{display:none}
+html.nf .pbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;z-index:12;background:#fff;border-bottom:1px solid #000;padding:6px 0;margin:0 0 8px}
+html.nf .pbar button{min-height:36px;padding:6px 12px;font-size:12px}
+html.nf .pbar #plateMode{margin-left:auto}
+html.nf:not(.long) .pbar .tab{display:none}
+html.long #fitBtn{display:none}
+html.long #connectBtn,html.long #drawBtn{display:inline-flex}
+html.nf #mLayer,html.touch #mLayer{display:inline-flex}
+html.long #fstatus{display:block;flex-basis:100%;font-size:11px}
+html.long .hscroll{overflow:visible}
+#fig svg.ltext{position:absolute;left:0;top:0;pointer-events:none}
+html.long:not(.pg-choices) .bar,html.long:not(.pg-choices) .panel,html.long:not(.pg-choices) .hint,html.long:not(.pg-choices) #keyfig,html.long:not(.pg-choices) .share{display:none!important}
+html.long.pg-choices .figwrap,html.long.pg-choices .mbar{display:none!important}
+html.long.pg-choices .bar{margin-top:0}
+body.large .pbar{display:none!important}
+html.touch #fig.move,html.touch #fig.move svg{touch-action:manipulation}
+#fig svg.flat{display:block;width:100%;height:auto}
+.mbar #connectMsg{flex-basis:100%;font-size:12px}
+html.long #turnBtn{display:none}
+/* Loud Thinking: the work's title, and a print header and footer as a browser prints a page */
+h1.work{font:italic 400 24px/1.2 var(--serif);margin:14px 0 6px}
+.printhead,.printfoot{display:flex;justify-content:space-between;gap:12px;font:10px/1.3 var(--sans);color:#333}
+.printhead{margin:0 0 12px}.printhead>span{flex:1 1 0}.printhead .pt{text-align:center}
+.printfoot{margin:28px 0 0}
+.printfoot span:first-child{overflow-wrap:anywhere}
+body.large .printhead{margin:0;padding:6px 10px 4px}
+body.large .printfoot{margin:0;padding:4px 10px 6px}
+html.nf .capbox #capTitle{display:block;font-size:13px;margin-bottom:2px}
+html.nf .capbox summary{list-style:none}
+html.nf .capbox summary::-webkit-details-marker{display:none}
+/* the year slider: a black hairline and a small black mark, not the browser's grey control */
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:20px;margin:0 4px}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:#000}
+input[type=range]::-moz-range-track{height:1px;background:#000}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:14px;margin-top:-6.5px;background:#000;border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:3px;height:14px;background:#000;border:0;border-radius:0}
+input[type=range]:focus-visible{outline:2px solid #000;outline-offset:2px}
+/* queries, wondering marks */
+#fig.query svg,#fig.query{cursor:crosshair}
+#fig.wonder svg,#fig.wonder{touch-action:none;cursor:col-resize}
+html:not(.touch) [data-mtool]{display:none}
+html.long [data-mtool]{display:inline-flex}
+.struck{text-decoration:line-through}
+.qthread .qh{margin:0 0 2px;font-size:12px}
+.qthread .meta{font-size:10.5px;margin:0 0 2px}
+.qthread ul.thread{list-style:none;margin:4px 0;padding:0 0 0 12px;border-left:1px solid #7A1F1F}
+.qthread ul.thread li{margin:3px 0;font-size:11.5px}
+.qthread .qreplybox textarea,.qthread .qreplybox .txt{width:100%;box-sizing:border-box;font:12px var(--sans);border:1px solid #000;border-radius:0;padding:4px}
+.qthread .qreplybox textarea{min-height:44px}
+.qthread .err:empty{display:none}
+.qthread .err{font-weight:bold;margin:3px 0}
+ol.queries{list-style:none;margin:8px 0 0;padding:0}
+ol.queries>li{border-top:1px solid #000;padding:8px 0}
+.pop .qf{grid-template-columns:1fr 1fr}
+.pop .qf .wide{grid-column:1/-1}
+/* Desktop: the figure large, the controls in a narrow side panel beside it, so a change of cut shows as it happens */
+.figbar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;min-height:26px;margin:0 0 2px}
+.figbar .fbtns{display:flex;gap:6px;margin-left:auto}
+.figbar .cutline{display:none}
+.figbar [hidden]{display:none!important}
+body.large .figbar{display:none!important}
+html.long.pg-choices .figbar{display:none!important}
+@media (min-width:1100px){
+  html:not(.nf):not(.figonly) .layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}
+  html:not(.nf):not(.figonly) .side{position:sticky;top:0;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;border-left:1px solid #000;padding:0 0 12px 16px;box-sizing:border-box}
+  html:not(.nf):not(.figonly) .side .bar{flex-direction:column;align-items:stretch;gap:14px;border-top:0;margin:0;padding:2px 0 10px}
+  html:not(.nf):not(.figonly) .side .group{gap:2px 6px}
+  html:not(.nf):not(.figonly) .side .group>.glabel{flex-basis:100%;margin:0 0 1px}
+  html:not(.nf):not(.figonly) .side label.sel{flex-basis:100%;justify-content:space-between}
+  html:not(.nf):not(.figonly) .side select{max-width:160px}
+  html:not(.nf):not(.figonly) .side input[type=range]{flex:1 1 120px;width:auto}
+  html:not(.nf):not(.figonly) .side .panel{border-top:1px solid #000;padding-top:4px}
+  html:not(.nf):not(.figonly) .side .panel .ph{font-size:17px}
+  html:not(.nf):not(.figonly) .side .eform{grid-template-columns:1fr}
+  html:not(.nf):not(.figonly) .side .share,html:not(.nf):not(.figonly) .side .hint{font-size:10.5px}
+}
+/* Figure only: the controls hidden, the figure enlarged; the print header and footer stay, with one line stating the cut */
+html.figonly .wrap{max-width:none;padding:8px 16px 8px}
+html.figonly h1.work,html.figonly .pbar,html.figonly .mbar,html.figonly .capbox,html.figonly .side,html.figonly #keyfig{display:none!important}
+html.figonly .layout{display:block}
+html.figonly .figbar .cutline{display:block}
+html.figonly .printhead{margin:0 0 4px}
+html.figonly .printfoot{margin:6px 0 0}
+html.figonly:fullscreen,html.figonly:fullscreen body{background:#fff}
+html.figonly .wrap{display:flex;flex-direction:column;min-height:100vh;box-sizing:border-box}
+html.figonly .printfoot{margin-top:auto;padding-top:6px}
+.figbar button{white-space:nowrap}
+html.nf .figbar{margin:-4px 0 0}
+/* Figure only, on wider screens: the buttons in one evenly spaced row beneath the figure, and more air above it */
+.figctl{display:none}
+html.figonly:not(.nf) .figctl{display:flex;justify-content:center;align-items:center;gap:40px;margin:22px 0 0}
+html.figonly:not(.nf) .figctl button{font-size:13px;padding:4px 2px;white-space:nowrap}
+.figctl [hidden]{display:none!important}
+html.figonly:not(.nf) .figbar .fbtns{display:none}
+html.figonly:not(.nf) .figbar{margin:2px 0 22px}
+/* ---------- phones (html.phone: a touch screen whose shorter side is 500px or less) ----------
+   php: upright – the whole plate fitted to the width, for reading. phl: sideways – the plate fills the screen,
+   every tool works, and the controls open as an overlay. Nothing here applies to desktops or tablets. */
+.pfloat,.povl,.rotnote{display:none}
+html.phone .wrap{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+html.phone .hscroll{overflow:visible}
+html.phone #plateMode,html.phone #fitBtn,html.phone #turnBtn,html.phone [data-zoom=fit]{display:none!important}
+/* upright: view-only, with a dismissible prompt to turn sideways */
+html.php .rotnote:not([hidden]){display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;line-height:1.35;border:1px solid #000;padding:6px 4px 6px 10px;margin:0 0 8px}
+html.php .rotnote button{min-height:36px;min-width:36px;justify-content:center;font-size:18px;text-decoration:none}
+html.figonly.php .rotnote{margin-top:4px}
+html.php #connectBtn,html.php #drawBtn,html.php [data-mtool],html.php #connectDone,html.php [data-tool]:not([data-tool=hand]),html.php #arrowBtn,html.php #undoBtn,html.php #redoBtn,html.php #clearBtn{display:none!important}
+/* sideways: the plate alone, edge to edge inside the safe areas; one small button opens the controls */
+html.phl .wrap{max-width:none;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+html.phl .printhead,html.phl h1.work,html.phl .pbar,html.phl .figbar,html.phl .capbox,html.phl #keyfig,html.phl .printfoot,html.phl .rotnote,html.phl .layout>.side,html.phl .main>#mbar{display:none!important}
+html.phl .layout{display:block}
+html.phl .pfloat{display:flex;position:fixed;z-index:25;top:max(4px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));gap:4px;align-items:center;background:#fff;border:1px solid #000;padding:2px 4px;max-width:70vw}
+html.phl .pfloat [hidden]{display:none!important}
+html.phl .pfloat button{min-height:36px;padding:6px 8px;font-size:13px;white-space:nowrap}
+html.phl .pmsg{font-size:11.5px;line-height:1.3;padding:0 4px}
+html.phl .pmsg:empty{display:none}
+html.phl .povl:not([hidden]){display:block;position:fixed;inset:0;z-index:40;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box}
+.povlhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:#fff;padding:4px 0 6px;margin-bottom:8px;border-bottom:1px solid #000;font:italic 17px var(--serif)}
+.povlhead button{font:13px var(--sans);min-height:36px}
+#povl .mbar{display:flex!important;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#povl .mbar button{min-height:40px;padding:6px 12px;font-size:13px}
+#povl .mbar #fitBtn{display:none!important}
+#povl .side{display:block}
+#povl .bar{border-top:0;margin-top:0}
+html.phl .pop{position:fixed;left:50%!important;top:max(6px,env(safe-area-inset-top))!important;transform:translateX(-50%);max-height:calc(100vh - 12px);width:min(440px,92vw)}
+/* links in contributed notes, queries and replies: underlined, with the domain beside each */
+a.ext{color:#000;text-decoration:underline;overflow-wrap:anywhere}
+.dom{font-size:.9em;color:#000;white-space:nowrap}
+html.touch #tip{pointer-events:auto}
+/* the marks view */
+.mvnote{font-size:10.5px;flex-basis:100%}
+.mvnote[hidden]{display:none!important}
+.mbar .mmarks select{font-size:16px;min-height:36px}
+/* phone held sideways: the Controls button, Done and the tool hint stack in a narrow column at the right, beside the plate */
+html.phl .pfloat{flex-direction:column;align-items:stretch;width:96px;max-width:none;padding:2px}
+html.phl .pfloat button{justify-content:center}
+html.phl .pmsg{order:3;font-size:11px;padding:2px 3px 3px;border-top:1px solid #000}
+html.touch [data-scrub]{touch-action:none}
+/* beneath the plate: the plate's own title and the Barad credit, then the artist's statement and sign-off */
+.figcap{max-width:600px;margin:6px 0 0 0;padding:0 0 4px}
+.figcap .ptitle{font:italic 400 14px/1.3 var(--serif);margin:0 0 2px}
+.figcap .credit{font-size:11px;margin:0 0 14px}
+.figcap .statement p{font-size:12.5px;line-height:1.6;margin:0 0 0.9em}
+.figcap .statement i,.capbox i{font-family:var(--serif)}
+.figcap .signoff,#capRest .signoff{text-align:right;margin-top:0.4em}
+html.nf .figcap,html.figonly .figcap,html.phl .figcap,body.large .figcap{display:none}
+html.nf .capbox #capRest p{margin:0 0 0.8em}
+html.nf .capbox #capRest{margin-top:10px}
+/* the marking tools come first in the controls, with their instructions beside them */
+.penhelp{flex-basis:100%;font-size:10.5px;line-height:1.45;margin:4px 0 0}
+html.php .penhelp{display:none}
+.figcap .statement em,#capRest em{font-style:italic;font-family:inherit}
+/* the note beside Sources */
+#strandGroup>.glabel{flex-basis:auto!important}
+.ghint{font-size:10.5px;flex:1 1 60%;margin-left:2px}
+/* the help line is empty on desktop (the tools explain themselves under Pen layer); phones and tablets keep theirs */
+#hintline:empty{display:none}
+/* Queries… and Cuts… open in place, directly under their own heading */
+.bar>.panel{flex-basis:100%;max-width:none;margin:0 0 4px;border-bottom:1px solid #000;padding:2px 0 12px}
+/* the full list of queries, folded below the form */
+.qall{margin-top:14px;border-top:1px solid #000;padding-top:6px}
+.qall>summary{cursor:pointer;font-size:12px;text-decoration:underline dotted 1px;text-underline-offset:3px}
+/* the tool prompt above the plate (desktop and tablet; phones have their own) */
+.toolprompt{font-size:12px;line-height:1.4;flex:1 1 auto}
+.toolprompt[hidden]{display:none!important}
+.toolprompt button{font-size:12px;font-weight:bold;margin-left:4px}
+html.phone .toolprompt{display:none!important}
+/* ---------- the drawing panel: one prompt, Undo, Redo, More tools… (November 2026) ---------- */
+#penGroup{align-items:center}
+#penGroup>.glabel{flex-basis:100%}
+.drawprompt{flex-basis:100%;margin:0 0 2px;font:italic 400 15px/1.35 var(--serif)}
+.pinchline{display:none;flex-basis:100%;margin:0;font-size:11px}
+.drawrow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;flex-basis:100%}
+.drawrow .status{flex:1 1 8em}
+#moreBtn[aria-expanded=true]{text-decoration:underline solid 1.5px}
+.savednote{flex-basis:100%;font-size:12px;margin:4px 0 2px;padding:6px 0 4px;border-top:1px solid #000}
+.savednote[hidden]{display:none!important}
+.savednote p{margin:0 0 6px}
+.savednote .signlabel{display:block;font-size:11px;margin:0 0 3px}
+.savednote input{width:100%;max-width:280px;box-sizing:border-box;font:12px var(--sans);border:1px solid #000;border-radius:0;padding:4px}
+button.inline{display:inline;padding:0;min-height:0;font-size:inherit;vertical-align:baseline}
+.moretools{flex-basis:100%;border-top:1px solid #000;margin-top:4px;padding-top:6px}
+.moretools[hidden]{display:none!important}
+.toolrow{display:flex;flex-wrap:wrap;gap:2px 6px;margin:0 0 4px}
+.moretools .penhelp{margin:4px 0 10px}
+.moretools #queriesGroup{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin:8px 0 0}
+.moretools #queriesGroup>.glabel{flex-basis:100%}
+.moretools .panel{flex-basis:100%;max-width:none;margin:4px 0 0;border-top:1px solid #000;border-bottom:1px solid #000;padding:2px 0 12px}
+.touchonly{display:none!important}
+html.touch .touchonly{display:inline-flex!important}
+#fig.connect svg,#fig.connect{cursor:pointer}
+/* one Done only: the prompt above the plate carries it; the plate bar's own Done, tool buttons and old marks menu go (phones keep theirs for now) */
+.mbar #connectDone,.mbar .mmarks,.mbar .mvnote{display:none!important}
+html:not(.phone) .mbar #connectBtn,html:not(.phone) .mbar #drawBtn,html:not(.phone) .mbar [data-mtool],html:not(.phone) .mbar #connectMsg{display:none!important}
+#othersBtn[hidden],#pOthers[hidden],#seeOthers[hidden]{display:none!important}
+/* phones upright stay view-only: no drawing prompt or Undo on the Choices page, just the turn-sideways note */
+html.php .drawprompt,html.php .drawrow,html.php .savednote,html.php #moreTools .toolrow,html.php #moreTools .penhelp{display:none!important}
+html.php #moreTools{border-top:0;margin-top:0;padding-top:0}
+/* touch screens: Pen beside Undo, and the pinch line under the prompt */
+html.touch:not(.phone) .pinchline{display:block}
+.drawrow .penbig{font-weight:bold}
+/* the drawing panel when it sits directly under the plate */
+#penGroup.under{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px;padding:8px 0;border-top:1px solid #000;border-bottom:1px solid #000}
+.touchonly-inline{display:none}
+html.touch .touchonly-inline{display:inline}
+/* the dot query form: what kind of thing, and the text-only fields */
+.qf fieldset.qkind{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.qf fieldset.qkind legend{font-size:10.5px;padding:0;margin:0 0 3px}
+.qf label.rad,.qf label.chk{flex-direction:row!important;align-items:center;gap:5px!important;font-size:11.5px}
+.qf .textonly{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px 14px}
+.qf .textonly[hidden]{display:none}
+
+/* ---------- ?projection=1: a dimmer paper-toned ground, larger words (the plate's own lines are set in figure.js) ---------- */
+html.proj,html.proj body,html.proj.figonly:fullscreen,html.proj.figonly:fullscreen body{background:#E8E3D9}
+html.proj #tip,html.proj .pop,html.proj .mbar.active,html.proj.nf .pbar,html.proj .pfloat,html.proj .povl,html.proj .povlhead{background:#E8E3D9}
+html.proj .printhead,html.proj .printfoot{font-size:13px}
+html.proj .figbar,html.proj .figbar button,html.proj .figctl button,html.proj.figonly .figbar .cutline{font-size:14px}
+html.proj .figcap,html.proj .side{font-size:15px}
+html.proj button,html.proj label.btn{font-size:13px}
+html.proj #tip{font-size:14px;max-width:380px}
+
+/* ---------- ?ground=dark: the whole page inverted, for comparison only ----------
+   One filter on the page: white becomes a near-black ground, black a light grey, and the hand's red (set lighter in
+   figure.js) stays a light red. Overlapping marks still darken where they cross, as on paper. */
+html.gdark{filter:invert(.93) hue-rotate(180deg);background:#fff}
+
+/* the writing beneath the plate as a fixed page that can be marked (see "the writing as a fixed page" in figure.js) */
+.tpage{position:relative;margin:0;max-width:600px}
+.tinner{position:absolute;left:0;top:0;width:600px;transform-origin:0 0}
+.tinner .tp{margin:0 0 11px}
+.tinner .tl{font-size:12.5px;line-height:20px;height:20px;white-space:nowrap}
+.tinner .tsign{text-align:right;margin-top:4px}
+.tinner i{font-family:var(--serif)}
+.tinner em{font-style:italic;font-family:inherit}
+.tmarks{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tmarks .tbg{pointer-events:none}
+.tmarks [data-tstroke]{pointer-events:all;cursor:pointer}
+.tpage.drawing .tmarks .tbg{pointer-events:all}
+.tpage.drawing{touch-action:none;cursor:crosshair}
+.tpage.t-pen .tmarks [data-tstroke],.tpage.t-wonder .tmarks [data-tstroke]{cursor:crosshair}
+.tpage.t-erase .tmarks [data-tstroke]{cursor:not-allowed}
+.tpage.t-move .tmarks [data-tstroke]{cursor:move}
+html.nf .capbox .tpage{margin-top:6px}
+
+/* "How it works": the full tool reference, behind a small link (section 2, November 2026) */
+.howbtn{font-size:10.5px}
+.howpanel{flex-basis:100%;border:1px solid #000;padding:6px 8px;margin:6px 0 4px;font-size:10.5px;line-height:1.45}
+.howpanel p{margin:0 0 4px}
+.howpanel p:last-child{margin:0}
+html.php .howbtn,html.php .howpanel{display:none!important}
+/* the chosen tool's one-line hint, directly above the tool row */
+.toolhint{flex-basis:100%;font-size:11px;line-height:1.4;margin:4px 0 4px;min-height:1.4em}
+/* zoom beside Hand in the tool row; the View group is kept only for upright phones, where the tool row is hidden */
+.zoomset{display:inline-flex;margin-left:6px;padding-left:6px;border-left:1px solid #000}
+.viewgroup{display:none!important}
+html.php .viewgroup{display:flex!important}
+
+/* ---------- phones: one type scale (14 November 2026) ----------
+   Five sizes, set once in :root – small 14px, body 16px, and h3, h2, h1 scaling with clamp(). Every text size on a phone
+   comes from these; nothing smaller than 14px, every control at least 44px high. Desktops and tablets keep their own sizes. */
+html.phone .share{font-size:var(--fs-small)!important}
+html.phone button,html.phone label.btn,html.phone select{min-height:44px}
+html.phone button.inline{min-height:0}
+html.phone body{font-size:var(--fs-body);line-height:var(--lh)}
+html.phone .glabel{font-size:var(--fs-small)}
+html.phone button,html.phone label.btn{font-size:var(--fs-small);line-height:1.2}
+html.phone .status{font-size:var(--fs-small)}
+html.phone .pop .q{font-size:var(--fs-h3)}
+html.phone #tip{font-size:var(--fs-small);line-height:1.45}
+html.phone #tip .ty{font-size:var(--fs-small)}
+html.phone #tip .to{font-size:var(--fs-h3)}
+html.phone #tip .tn{font-size:var(--fs-small)}
+html.phone #tip .ts{font-size:var(--fs-small)}
+html.phone .pop{font-size:var(--fs-small);line-height:1.45}
+html.phone .pop .nl{font-size:var(--fs-small)}
+html.phone .pop textarea{font-size:var(--fs-body)}
+html.phone .hint{font-size:var(--fs-small)}
+html.phone .pop .txt{font-size:var(--fs-body)}
+html.phone label.sel{font-size:var(--fs-small)}
+html.phone select,html.phone .eform input,html.phone .eform textarea{font-size:var(--fs-small)}
+html.phone .panel .ph{font-size:var(--fs-h2)}
+html.phone .panel .ph3{font-size:var(--fs-h3)}
+html.phone .panel .meta{font-size:var(--fs-small)}
+html.phone .panel ul.cuts li{font-size:var(--fs-small)}
+html.phone .eform label{font-size:var(--fs-small)}
+html.phone .eform .consent,html.phone .eform .consent a{font-size:var(--fs-small)}
+html.phone.nf .mbar button,html.phone.touch .mbar button{font-size:var(--fs-small);min-height:44px}
+html.phone .mbar .status{font-size:var(--fs-small)}
+html.phone.nf .capbox{font-size:var(--fs-body);line-height:var(--lh)}
+html.phone.nf:not(.long) .gtoggle{font-size:var(--fs-small);min-height:44px}
+html.phone.touch input,html.phone.touch textarea,html.phone.touch select,html.phone.touch .pop textarea,html.phone.touch .pop .txt{font-size:var(--fs-body)}
+html.phone.nf .pbar button{font-size:var(--fs-small);min-height:44px}
+html.phone.long #fstatus{font-size:var(--fs-small)}
+html.phone .mbar #connectMsg{font-size:var(--fs-small)}
+html.phone h1.work{font-size:var(--fs-h1)}
+html.phone.nf .capbox #capTitle{font-size:var(--fs-h3)}
+html.phone .qthread .qh{font-size:var(--fs-body)}
+html.phone .qthread .meta{font-size:var(--fs-small)}
+html.phone .qthread ul.thread li{font-size:var(--fs-small)}
+html.phone .qthread .qreplybox textarea,html.phone .qthread .qreplybox .txt{font-size:var(--fs-body)}
+html.phone .figbar{font-size:var(--fs-small)}
+html.phone.php .rotnote:not([hidden]){font-size:var(--fs-small)}
+html.phone.php .rotnote button{font-size:var(--fs-h2);min-height:44px;min-width:44px}
+html.phone.phl .pfloat button{font-size:var(--fs-small);min-height:44px}
+html.phone.phl .pmsg{font-size:var(--fs-small)}
+html.phone .povlhead{font-size:var(--fs-h2)}
+html.phone .povlhead button{font-size:var(--fs-small);min-height:44px}
+html.phone #povl .mbar button{font-size:var(--fs-small);min-height:44px}
+html.phone .dom{font-size:inherit}
+html.phone .mvnote{font-size:var(--fs-small)}
+html.phone .mbar .mmarks select{font-size:var(--fs-body);min-height:44px}
+html.phone.phl .pmsg{font-size:var(--fs-small)}
+html.phone .figcap .ptitle{font-size:var(--fs-h3)}
+html.phone .figcap .credit{font-size:var(--fs-small)}
+html.phone .figcap .statement p{font-size:var(--fs-body);line-height:var(--lh)}
+html.phone .penhelp{font-size:var(--fs-small)}
+html.phone .ghint{font-size:var(--fs-small)}
+html.phone .qall>summary{font-size:var(--fs-small)}
+html.phone .toolprompt{font-size:var(--fs-small)}
+html.phone .toolprompt button{font-size:var(--fs-small)}
+html.phone .drawprompt{font-size:var(--fs-h3);line-height:1.4}
+html.phone .pinchline{font-size:var(--fs-small)}
+html.phone .savednote{font-size:var(--fs-small)}
+html.phone .savednote .signlabel{font-size:var(--fs-small)}
+html.phone .savednote input{font-size:var(--fs-body)}
+html.phone .qf fieldset.qkind legend{font-size:var(--fs-small)}
+html.phone .qf label.rad,html.phone .qf label.chk{font-size:var(--fs-small)}
+html.phone .howbtn{font-size:var(--fs-small)}
+html.phone .howpanel{font-size:var(--fs-small)}
+html.phone .toolhint{font-size:var(--fs-small)}
+/* phones: the writing set as its own page, 400 units wide at 16px, so it reads at about 14px on a 375px screen */
+.tpage.tphone{max-width:400px}
+.tphone .tinner{width:400px}
+.tphone .tinner .tp{margin:0 0 16px}
+.tphone .tinner .tl{font-size:var(--fs-body);line-height:24px;height:24px}
+/* phone held sideways (14 November 2026): Undo, Show other marks and Controls in one plain row along the bottom edge –
+   no outline – so the plate can use the full width above it */
+html.phl .pfloat{top:auto;right:auto;bottom:max(0px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);flex-direction:row;align-items:center;justify-content:center;width:auto;max-width:96vw;border:0;padding:0 6px;gap:18px;background:#fff}
+html.phl .pmsg{order:-1;border-top:0;padding:0;max-width:40vw}
+/* sideways phones: room beneath the plate for the row of buttons, so the years are never hidden behind it */
+html.phl .wrap{padding-bottom:calc(max(4px,env(safe-area-inset-bottom)) + 50px)}
+html.phl .pfloat{background:rgba(255,255,255,.85)}
+/* the link to more information, after the statement (16 November 2026) */
+.slink{font-size:12px;margin:6px 0 0;color:#000}
+.slink a{color:#000}
+html.phone .slink{font-size:var(--fs-small);line-height:var(--lh)}
+/* Phones are for reading and playing only, either way up (16 November 2026): no drawing tools sideways either */
+html.phl #connectBtn,html.phl #drawBtn,html.phl [data-mtool],html.phl #connectDone,html.phl [data-tool]:not([data-tool=hand]),html.phl #arrowBtn,html.phl #undoBtn,html.phl #redoBtn,html.phl #clearBtn,html.phl #pUndo,html.phl #pDone{display:none!important}
+html.phl .drawprompt,html.phl .drawrow,html.phl .savednote,html.phl #moreTools .toolrow,html.phl #moreTools .penhelp,html.phl .howbtn,html.phl .howpanel,html.phone .pinchline,html.phone .rotnote{display:none!important}
+html.phl #moreTools{border-top:0;margin-top:0;padding-top:0}
+html.phl .viewgroup{display:flex!important}
+html.phone #moreTools{display:block!important}
+html.phone #moreTools .toolhint{display:none!important}
+html.phone #penGroup>.glabel{display:none!important}
+/* phones only: where marking happens (16 November 2026) */
+.phonenote,.pnote{display:none}
+html.php .phonenote{display:block;font-size:var(--fs-small);line-height:var(--lh);margin:4px 0 8px}
+html.phl .pnote{display:block;flex:0 0 auto;width:min(380px,46vw);font-size:var(--fs-small);line-height:1.3}
+html.pnotegone .phonenote,html.pnotegone .pnote{display:none!important}
+html.php .phonenote{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.phl .pnote{display:flex;align-items:center;gap:6px}
+.pnoteX{min-height:44px;min-width:44px;justify-content:center;text-decoration:none;font-size:18px;padding:0}
+/* Phones: one text size for everything except the work's title (16 November 2026). The statement's fixed page
+   keeps its own setting – 16px on a 400-wide page, scaled to the screen – and fitPage sets --fs-phone to that
+   same scaled size (never under 14px), so the statement and everything else match. */
+html.phone body :not(svg):not(svg *):not(.tinner):not(.tinner *):not(h1.work):not(.pnoteX):not(.ctext):not(.playrow *):not(.handline):not(.handline *):not(.ctools *){font-size:var(--fs-phone,var(--fs-small))!important}
+/* sideways phones: the row sits on the page under the plate, never over it – where the browser's bars leave little
+   height, a short scroll reaches it (16 November 2026) */
+html.phl .pfloat{position:static;transform:none;margin:0 auto;padding:0 6px max(4px,env(safe-area-inset-bottom));background:#fff;width:max-content;max-width:96vw}
+html.phl .wrap{padding-bottom:4px}
+/* iPhones enlarge running text when turned sideways unless told not to; this keeps every size as set (16 November 2026) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* With Pen chosen, the pointer over the plate and the writing is a small pencil in the hand's red, its tip where the line
+   starts – a quiet sign that you can draw here. Not animated. (18 November 2026) */
+#fig.pen svg,#fig.pen,.tpage.t-pen{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='%23fff' stroke='%237A1F1F' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M2 22 L3.8 16.7 L17.2 3.2 L20.8 6.8 L7.3 20.2 Z'/%3E%3Cpath d='M15.1 5.3 L18.7 8.9'/%3E%3Cpath d='M3.8 16.7 L7.3 20.2'/%3E%3C/g%3E%3Cpath d='M2 22 L2.9 19.3 L4.7 21.1 Z' fill='%237A1F1F'/%3E%3C/svg%3E") 2 22,crosshair}
+/* …and over anything that can be read – a dot, a mark, a note, a query – it becomes the pointing hand: hover shows it, a click opens it */
+#fig.pen [data-node],#fig.pen [data-stroke],#fig.pen [data-query],.tpage.t-pen .tmarks [data-tstroke]{cursor:pointer}
+/* Earlier arrangement (18 November 2026): the plate before the last restructure, laid faintly over the present one */
+.dlayers{display:none}
+html.earlier .plate{position:relative}
+html.earlier .dlayers{display:block;position:absolute;pointer-events:none;opacity:.28}
+html.earlier .dlayers .dlayer{position:absolute;inset:0}
+html.earlier .dlayers .dlayer svg{display:block}
+.dsay{font-size:11px;margin:4px 0 0;color:#000}
+.dsay[hidden]{display:none}
+/* inside a see-through layer, "multiply" has no paper beneath it and turns the hand's ink black: plain blending there */
+html.earlier .dlayers *{mix-blend-mode:normal!important}
+/* returning waves: while they travel, the rest of the pattern steps back so they can be seen (18 November 2026) */
+#fig .scene svg{transition:opacity .4s}
+#fig.returning .scene svg{opacity:.3}
+/* Images on the plate (20 November 2026): they open in the notes' own pop-up (#tip), with the picture above the
+   caption and credit, in the notes' type */
+#tip.timg{max-width:none;box-sizing:border-box}
+#tip.timg img{display:block;width:100%;height:auto;margin:5px 0 2px;background:#f4f4f4}
+#tip .tipx{position:absolute;top:2px;right:2px;min-width:32px;min-height:32px;justify-content:center;font-size:18px;text-decoration:none;background:#fff}
+html.phone #tip .tipx{min-width:44px;min-height:44px}
+#tip.timg .ts{padding-right:30px}
+#fig [data-image]{cursor:pointer}
+#fig [data-image]:focus{outline:none}
+#fig [data-image]:focus-visible rect{stroke:#000;stroke-width:1;stroke-dasharray:2 2}
+#fig svg.layer [data-image],#fig svg.layer [data-image] *{pointer-events:auto}
+/* the larger image view (20 November 2026): stays open until closed; the window around it pales, nothing else changes */
+.imgview{position:fixed;inset:0;z-index:60;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.imgview[hidden]{display:none}
+.ivbox{position:relative;background:#fff;border:1px solid #000;padding:12px 12px 10px;max-width:96vw;max-height:94vh;overflow:auto;box-sizing:border-box;font:12px/1.45 var(--sans)}
+.ivbox img{display:block;max-width:min(90vw,1200px);max-height:80vh;width:auto;height:auto;margin:0 auto}
+.ivbox .ivcap{max-width:70ch;margin-top:8px}
+.ivbox .te{margin:2px 0}
+.ivbox .tn{font-size:11px;margin-top:3px}
+.ivx{position:absolute;top:2px;right:2px;min-width:36px;min-height:36px;justify-content:center;font-size:20px;text-decoration:none;background:#fff}
+html.phone .ivbox{font-size:var(--fs-phone,var(--fs-small))}
+html.phone .ivx{min-width:44px;min-height:44px}
+#tip .tenl{opacity:.75}
+html.touch #tip.timg img{cursor:zoom-in}
+/* Play, Ripple and Turn beneath the plate (20 November 2026): the place to start, framed like a caption band on a
+   printed plate – thin black rules above and below, in the print's black, each with a few words on what it does */
+.playrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;border-top:1px solid #000;border-bottom:1px solid #000;padding:8px 2px;margin:10px 0 12px}
+.playrow .pitem{display:inline-flex;align-items:baseline;gap:7px}
+.playrow button{font-size:14px;padding:4px 0;font-weight:600}
+.playrow .pdesc{font-size:11.5px;color:#000}
+.playrow .pyear{display:inline-flex;align-items:center;gap:8px;flex:1 1 200px;min-width:180px}
+.playrow #scrub{flex:1;min-width:120px}
+html.figonly .playrow{display:none} /* Figure only has its own row of the same controls */
+html.long .pitem-turn,html.phone .pitem-turn{display:none!important}
+html.phone .playrow{gap:4px 18px;padding:6px 0;margin:8px 0}
+html.phone .playrow button{min-height:44px}
+html.phone .playrow .pyear{flex-basis:100%}
+/* centred beneath the plate (20 November 2026) */
+.playrow{justify-content:center;text-align:center}
+.playrow .pyear{flex:0 1 auto;width:min(560px,100%);justify-content:center}
+html.phone .playrow .pyear{width:100%}
+.playrow #yearOut{flex:0 0 auto}
+.playrow #scrub{flex:1 1 auto;width:auto}
+.drawprompt a{color:#000;text-decoration:underline;text-underline-offset:2px} /* the link to the relations view, in the print's black (20 November 2026) */
+/* The landing cover (20 November 2026): white, quiet, the title in Sarah-Jane's hand; fades into the figure */
+.cover{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;cursor:pointer;opacity:1;transition:opacity .8s}
+.cover[hidden]{display:none}
+.cover.out{opacity:0;pointer-events:none}
+.cpages{position:relative;width:min(900px,92vw);flex:1;display:flex;align-items:center;justify-content:center}
+.cpage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s;pointer-events:none}
+.cpage.on{opacity:1;pointer-events:auto}
+.ctitle{width:min(860px,88vw);height:auto}
+.ctext{font:italic 22px/1.5 var(--serif);max-width:32em;margin:0;text-align:center;color:#000}
+.cfoot{display:flex;align-items:center;gap:22px;padding:12px 0 6px;font:12px/1 var(--sans)}
+.cdots{display:inline-flex;gap:7px}
+.cdot{width:6px;height:6px;border-radius:50%;border:1px solid #000}
+.cdot.on{background:#000}
+.cover button{font:13px/1 var(--sans);background:none;border:0;border-bottom:1px dotted #000;padding:6px 2px;cursor:pointer;color:#000}
+.cover .cnext{font-weight:600}
+.cover .cstatus{position:absolute;left:-9999px}
+html.covered body{overflow:hidden}
+@media (max-width:640px){.ctext{font-size:18px}.cover button{min-height:44px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.cover,.cpage{transition:none}}
+/* Sarah-Jane's handwriting (Myfontv3, made with Calligraphr – the redrawn alphabet), self-hosted – used on the cover only (20 November 2026).
+   Numbers, punctuation and dashes come from a second file (below); an ellipsis is written as three full stops. */
+@font-face{font-family:"SJF Hand";src:url("fonts/sjf-hand.ttf") format("truetype");font-display:swap}
+/* every character that isn't a letter – numbers, punctuation, brackets, dashes, quotation marks – from the Calligraphr
+   Punctuation set (20 November 2026): same family, so the browser takes these from it and every letter from Myfontv2 */
+@font-face{font-family:"SJF Hand";src:url("fonts/sjf-hand-punctuation.ttf") format("truetype");font-display:swap;unicode-range:U+0021-0040,U+005B-0060,U+007B-007E,U+00AB,U+00BB,U+2010-201F}
+.ctext{font-family:"SJF Hand",var(--sans);font-style:normal;font-size:30px;line-height:1.45;letter-spacing:.01em}
+@media (max-width:640px){.ctext{font-size:23px}}
+/* the cover's own controls in the same hand (20 November 2026): no bold, box or dotted rule */
+.cover:focus{outline:none}
+.cfoot{gap:28px}
+.cover button{font-family:"SJF Hand",var(--sans);font-size:24px;font-weight:normal;line-height:1;border:0;padding:8px 4px;letter-spacing:.01em}
+.cover .cnext{font-weight:normal}
+.cover button:not(:hover):not(:focus-visible){text-decoration:none}
+.cover button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.cover button:focus{outline:none}
+.cover button:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media (max-width:640px){.cover button{font-size:21px}}
+@media (max-height:620px){.ctext{font-size:20px}}
+.cpage.on{overflow-y:auto}.cpage .ctext{margin:auto 0}
+
+/* Sarah-Jane's hand beyond the cover (20 November 2026, at her request): the Play / Ripple / Turn band and the
+   invitation line above the tools. Black ink, as on the cover. The ▶ is not in the font and comes from the sans. */
+.playrow button,.playrow .pdesc,.playrow #yearOut{font-family:"SJF Hand",var(--sans);font-weight:normal;letter-spacing:.01em}
+.playrow button{font-size:21px}
+.playrow .pdesc{font-size:16.5px}
+.playrow #yearOut{font-size:18px}
+.drawprompt{font-family:"SJF Hand",var(--sans);font-style:normal;font-size:19px;line-height:1.45;letter-spacing:.01em}
+html.phone .playrow button{font-size:20px}
+html.phone .playrow .pdesc,html.phone .playrow #yearOut{font-size:16px}
+/* Play and Pause drawn by Sarah-Jane (20 November 2026), black, in place of the ▶ and ❚❚ */
+.pico{pointer-events:none;display:inline-block;height:1.05em;width:auto;vertical-align:-.12em;margin-right:.35em}
+/* The hand's fine line reads grey, so it is thickened with a black edge – on phones first, then everywhere (20 November 2026) */
+.ctext,.cover button,.playrow button,.playrow .pdesc,.playrow #yearOut,.drawprompt{-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+.drawprompt a{-webkit-text-stroke:.6px #000}
+/* Flying traces behind the cover's words (21 November 2026): the hand's red, see-through, never in the way of a click */
+.ctraces{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0} /* strength comes from figure.js MARK_OP / WASH_OP, as on the plate (22 Nov; was a 50% fade) */
+.ctraces .trace{position:absolute;left:0;top:0;will-change:transform}
+.ctraces .trace svg{display:block;overflow:visible}
+.cover .cpages,.cover .cfoot{position:relative;z-index:1}
+/* Above the plate, in Sarah-Jane's hand (21 November 2026): "research, performed" (was "work in progress" until 22 Nov) and the way to the non-linear version */
+.handline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin:2px 0 10px;
+  font-family:"SJF Hand",var(--sans);font-size:22px;line-height:1.3;letter-spacing:.01em;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+.handline .nlink{color:#000;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.handline .nlink:hover{text-decoration-thickness:2px}
+html.phone .handline{font-size:19px!important}
+
+html.figonly .handline{display:none}
+/* a thinker's name on the plate switches it off and on (22 November 2026): the name layers ignore the mouse except on the names */
+.lanecol [data-lane],#fig svg.ltext [data-lane]{pointer-events:auto}
+[data-lane]:hover{text-decoration:underline}
+/* Icons only under the plate (22 November 2026): Sarah-Jane's drawings, no words beside them; the name is the spoken
+   label and the hover title. Pressed (playing, rippling, turned) is shown by a short rule beneath. */
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:6px 8px;min-width:44px;min-height:40px;cursor:pointer;text-decoration:none}
+.iconbtn .pico{height:26px;width:auto;margin:0;vertical-align:middle}
+.iconbtn[aria-pressed="true"]{box-shadow:inset 0 -2px 0 #000}
+.playrow{gap:6px 22px}
+html.phone .iconbtn .pico{height:24px}
+/* slide 3: two lists of tools, with their icons, in the hand */
+.cpage.ctools{overflow-y:auto}
+.ctwrap{display:flex;gap:28px 56px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:auto 0;max-width:980px;padding:8px 4px}
+.ctcol{flex:1 1 360px;max-width:470px}
+.cth{font-family:"SJF Hand",var(--sans);font-weight:normal;font-size:25px;margin:0 0 8px;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+.ctl{list-style:none;margin:0;padding:0}
+.ctl li{display:flex;align-items:center;gap:12px;margin:5px 0;font-family:"SJF Hand",var(--sans);font-size:19px;line-height:1.25;letter-spacing:.01em;-webkit-text-stroke:.5px #000;paint-order:stroke fill;text-align:left}
+.cico{flex:0 0 36px;height:24px;width:36px;object-fit:contain}
+@media (max-width:640px){.cth{font-size:21px}.ctl li{font-size:16px}.ctwrap{gap:14px}}
+/* the cover's marks at full strength behind the title; they step back while a page of writing shows (22 November 2026) */
+.ctraces{transition:opacity .8s ease}
+.cover.texty .ctraces{opacity:0} /* the marks fly on the title page only (23 November 2026) */
+@media (prefers-reduced-motion:reduce){.ctraces{transition:none}}
+/* one rule, not two (22 November 2026): when the Pen layer section sits under the plate, the Play band's bottom rule is its top */
+#penGroup.under{border-top:0;margin-top:0}
+
+/* Sarah-Jane's drawn icons on the tool buttons, beside the words (23 November 2026) */
+.tico{height:18px;width:auto;max-width:40px;vertical-align:-4px;margin-right:5px;pointer-events:none;display:inline-block}
+button:disabled .tico{opacity:.35}
+
+/* No rules between sections (23 November 2026, Sarah-Jane: no thin separator lines).
+   Sections are told apart by space alone. Buttons lose their dotted underline: words (and her drawn icons) say what
+   they do, a pointer and an underline on hover say they can be pressed; a chosen tool keeps a short solid underline,
+   which marks a state, not a division. Pop-ups that sit over the plate (#tip, .pop, the image view) keep their edge,
+   so they read as on top. Admin is unchanged. */
+button,label.btn{text-decoration:none}
+button:hover,label.btn:hover{text-decoration:underline solid 1px;text-underline-offset:3px}
+button[aria-pressed=true]{text-decoration:underline solid 1.5px;text-underline-offset:3px}
+.cover button:not(:hover):not(:focus-visible){text-decoration:none}
+select{border-bottom:0}
+.bar{border-top:0;margin-top:22px}
+.panel,.bar>.panel{border-bottom:0;padding-bottom:16px}
+.panel ul.cuts li{border-top:0;padding:6px 0}
+ol.queries>li{border-top:0;padding:10px 0}
+.qthread ul.thread{border-left:0;padding-left:16px}
+.qall{border-top:0;margin-top:22px}
+.mbar.active{border-top:0;padding-top:10px}
+html.nf .pbar{border-bottom:0;padding-bottom:10px}
+html:not(.nf):not(.figonly) .side{border-left:0;padding-left:28px}
+html:not(.nf):not(.figonly) .side .panel{border-top:0;padding-top:10px}
+.savednote{border-top:0;margin-top:12px}
+.moretools{border-top:0;margin-top:14px}
+.moretools .panel{border-top:0;border-bottom:0;margin-top:12px}
+#penGroup.under{border-top:0;border-bottom:0;margin:18px 0 12px}
+.howpanel{border:0;padding:6px 0;margin:10px 0 8px}
+.zoomset{border-left:0;margin-left:18px;padding-left:0}
+.playrow{border-top:0;border-bottom:0;margin:18px 0 22px}
+#tip .tb{border-top:0;margin-top:8px;padding-top:0}
+html.php .rotnote:not([hidden]){border:0;padding-left:0}
+.povlhead{border-bottom:0}
+html.phl .pmsg{border-top:0}
+/* The Pen cursor is Sarah-Jane's own drawn pen (23 November 2026, replacing the drawn-in-code pencil): her pen icon turned
+   so the point is at the bottom left, in the hand's red with a thin white edge so it reads over the print. It is the
+   browser's own pointer with a picture swapped in (CSS cursor), so it moves exactly with the mouse – no script, no lag.
+   32 px, with a sharper 64 px copy for high-resolution screens; the hotspot is the pen's point; crosshair if the
+   picture can't be used. Touch screens have no pointer, so phones and tablets are unaffected. */
+#fig.pen svg,#fig.pen,.tpage.t-pen{cursor:url("images/icons/pen-cursor.png") 2 29,crosshair;cursor:-webkit-image-set(url("images/icons/pen-cursor.png") 1x,url("images/icons/pen-cursor@2x.png") 2x) 2 29,crosshair;cursor:image-set(url("images/icons/pen-cursor.png") 1x,url("images/icons/pen-cursor@2x.png") 2x) 2 29,crosshair}
+
+/* The title is Sarah-Jane's drawn "Loud Thinking" in black (23 November 2026, her choice of three mock-ups) – the same
+   drawing as the cover and the merch sheet, slightly thickened; alt text keeps it readable as words. */
+h1.work .wtitle{display:block;height:34px;width:auto;max-width:100%}
+html.phone h1.work .wtitle{height:26px}
+/* the Eraser rubs, so on a touch screen a finger rubs rather than scrolls while it is chosen (23 November 2026) */
+#fig.erase svg,#fig.erase,.tpage.t-erase{touch-action:none}
+/* the cover title writes itself on, left to right, once each time the cover opens (23 November 2026) */
+/* the title itself is drawn in the marks' layer (figure.js LT_traces), on top of the marks; the page's <img> stays in
+   place, unseen, so it keeps its name for screen readers and holds the title's place */
+.cover.ltdrawn .cpage .ctitle{opacity:0}
+/* her drawn − + Fit on the zoom buttons (23 November 2026) */
+.zico{height:16px;width:22px;object-fit:contain;display:inline-block;pointer-events:none;vertical-align:middle}
+.ctl a.cmail{color:#000;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lim{font-size:10.5px;line-height:1.4;margin:3px 0 8px;color:#000}
+html.phone .lim{font-size:var(--fs-phone,var(--fs-small))}
+/* the title is a link to the cover (4 December 2026): no underline; a focus ring for the keyboard */
+h1.work a.tlink{display:inline-block;text-decoration:none}
+h1.work a.tlink:focus-visible{outline:2px solid #000;outline-offset:4px}
+
+/* The cover title in the bottom right, smaller (17 December 2026, her 13 December notes): the drawn "Loud Thinking" with
+   "research, performed" beneath it in her hand, so the marks and pictures behind have the page. Still written on in the
+   marks' layer (LT_traces reads where .ctitle sits); the way in – click, tap, keys, Continue, Skip – is unchanged. */
+.cover .cpage.ctp{position:fixed;inset:0;padding:0 max(28px,4vw) 84px 0;align-items:flex-end;justify-content:flex-end}
+.ctp .ctblock{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.ctp .ctitle{width:min(440px,52vw)}
+.ctp .ctag{font-family:"SJF Hand",var(--sans);font-size:23px;line-height:1.2;letter-spacing:.01em;color:#000;-webkit-text-stroke:.6px #000;paint-order:stroke fill;margin-right:4px}
+html.phone .ctp .ctag,.cover .ctp .ctag{position:relative;z-index:2}
+@media (max-width:640px){.cover .cpage.ctp{padding:0 20px 92px 0}.ctp .ctitle{width:min(290px,74vw)}.ctp .ctag{font-size:19px}}
+/* phones: the row above the plate wraps rather than widening the page (17 December 2026 – at 375px it was 409px wide,
+   which pushed the cover's title and pictures off the right edge) */
+html.phone .figbar{flex-wrap:wrap}
+html.phone .figbar .fbtns{flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%}
+
+/* cover pictures can be dragged aside (17 December 2026): the layer and the pages let the pointer through to them, the
+   title block and the controls stay clickable, and an empty spot still turns the page (the .cover itself catches it) */
+.cover .cpages{pointer-events:none}
+.cover .cpage.ctp,.cover .cpage.ctp.on{pointer-events:none}
+.cover .ctp.on .ctblock{pointer-events:auto}
+.ctraces image.cimg{pointer-events:auto;cursor:grab;touch-action:none}
+.ctraces image.cimg.dragging{cursor:grabbing}
+.cover.texty .ctraces image.cimg{pointer-events:none}
+
+/* the page dots are buttons: each goes to its own page (17 December 2026); a larger target than the dot itself */
+.cover .cdots{gap:0}
+.cover button.cdotb{border:0;background:none;padding:10px 5px;margin:0;min-height:0;cursor:pointer;line-height:0;display:inline-flex;align-items:center}
+.cover button.cdotb:hover .cdot{background:#000;opacity:.45}
+.cover button.cdotb:hover .cdot.on{opacity:1}
+@media (max-width:640px){.cover button.cdotb{padding:14px 7px}}
+
+/* the privacy notice, linked from the cover's tools page (17 December 2026), in her hand beneath both lists */
+.ctpriv{flex:1 1 100%;margin:4px 0 0;text-align:center;font-family:"SJF Hand",var(--sans);font-size:20px;line-height:1.4;letter-spacing:.01em;color:#000;-webkit-text-stroke:.6px #000;paint-order:stroke fill}
+@media (max-width:640px){.ctpriv{font-size:16px;text-align:left}}
+.ctpriv a{color:#000;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}

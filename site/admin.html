@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Interference figure – admin</title>
+<link rel="stylesheet" href="figure.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="wrap adm">
+<h1 class="ser it">Interference figure – admin</h1>
+
+<form id="login" autocomplete="off">
+  <p>The passphrase is checked on the server and kept only in this tab’s memory – you’ll be asked again next time.</p>
+  <label class="nl" for="pass">Passphrase</label>
+  <input id="pass" type="password" class="txt" required autocomplete="current-password">
+  <label class="nl" for="who">Your name, shown on your replies and recorded with each decision, Hide or Erase</label>
+  <input id="who" type="text" class="txt" maxlength="60" value="Admin">
+  <div class="row"><button type="submit">Open</button><span class="status" id="loginStatus" role="status" aria-live="polite"></span></div>
+</form>
+
+<div id="main" hidden>
+  <div class="bar">
+    <div class="group"><button id="refresh">Refresh</button><button id="exportAll" title="Every record, including hidden ones, without ownership hashes">Download full archive</button><button id="exportMarks" title="One PNG per mark, on a faint outline of the plate or page, with its words – as a ZIP">Download marks as pictures</button><button id="exportMarksBare" title="One PNG per mark – the red mark alone, cropped, transparent – as a ZIP">Download marks only</button>
+    <label class="btn">Import archive<input type="file" id="importFile" accept="application/json,.json"></label></div>
+    <span class="status" id="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <h2 id="newHead">Since your last visit</h2>
+  <div id="newList"></div>
+
+  <h2>Queries</h2>
+  <p class="hint">Suggested dots are numbered Q1, Q2…; suggested strands S1, S2…. Reply with an action: <b>Add as dot</b> puts a suggested dot into the pattern, drawn as its kind; <b>Add as strand</b> makes a suggested strand a strand of the figure (black, its own line style, in the key) and corrects the plate’s title; <b>Leave open</b> keeps it a suggestion; <b>Withdraw</b> strikes it through. All stay visible on the figure, and your reply is shown in the thread. Only actions that would change something are offered. Hide and Erase are for abuse and erasure requests only.</p>
+  <div class="row"><button data-act="renumber" title="Number suggested dots Q1, Q2… and suggested strands S1, S2…, in order of arrival">Renumber Q and S…</button></div>
+  <div id="qList"></div>
+
+  <h2>Visits</h2>
+  <p class="hint">Three daily totals, never shown to visitors and holding nothing that identifies anyone: page opens, visits in which a mark was made, and visits in which “More tools…” was opened.</p>
+  <div id="countList"></div>
+  <div class="row"><button data-act="resetcounts">Reset the counters…</button></div>
+
+  <h2>Connections</h2>
+  <div class="row"><input type="search" id="connSearch" placeholder="Search notes and lines – a name, words, a thinker, a year, a title" aria-label="Search notes and lines" style="width:100%;max-width:520px"></div>
+  <details id="connBox"><summary><h2 id="connHead">Notes and lines joined to a dot</h2></summary>
+  <p class="hint">Every note joined to a dot, and every line with one or both ends joined. Change an end with its menu (or choose “Not joined” to free it), then press Save. A joined line’s end follows its dot on the figure. Nothing changes until you press Save. The search above filters this list and the one below.</p>
+  <div id="connList"></div></details>
+  <details id="attachBox"><summary><h2 id="attachHead">Notes and lines not joined to a dot</h2></summary>
+  <p class="hint">Each free note, and each free end of a line, with a suggested dot – one its words name, or else the nearest – and a menu of every dot. Attaching joins it to the chosen dot – it then counts as a relation on the figure and in the relations view. Nothing changes until you press Attach.</p>
+  <div id="attachList"></div></details>
+  <details id="allBox"><summary><h2 id="allHead">All contributions</h2></summary><div class="row filt" role="group" aria-label="Show">Show: <button data-filter="all" aria-pressed="true">All</button><button data-filter="visible" aria-pressed="false">Visible</button><button data-filter="hidden" aria-pressed="false">Hidden</button></div><div id="allList"></div></details>
+  <details id="decBox"><summary><h2>Decisions (add, leave open, withdraw, hide, unhide, erase)</h2></summary><div id="decList"></div></details>
+</div>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

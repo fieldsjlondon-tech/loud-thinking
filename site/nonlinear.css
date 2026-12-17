@@ -1,0 +1,12 @@
+/* the four non-linear versions on one page (6 December 2026): each shown small and live; click opens it */
+.nlgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;margin:16px 0}
+.nltile{display:block;color:#000;text-decoration:none}
+.nltile:hover .nlname,.nltile:focus-visible .nlname{text-decoration:underline;text-underline-offset:3px}
+.nltile:focus-visible{outline:2px solid #000;outline-offset:4px}
+.nlframe{display:block;position:relative;width:100%;aspect-ratio:1/1;overflow:hidden}
+.nlframe iframe{position:absolute;left:0;top:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none;background:#fff}
+.nlname{display:block;font-size:13px;margin-top:6px}
+@media (max-width:640px){.nlgrid{gap:18px 12px}.nlname{font-size:14px}.nlframe iframe{width:300%;height:300%;transform:scale(.3334)}}
+/* Flow and Order of marking are wide pictures: a wider frame, so no blank space beneath */
+.nltile:nth-child(n+3) .nlframe{aspect-ratio:16/10}
+@media (max-width:640px){.nlgrid{grid-template-columns:1fr;gap:26px}.nlframe iframe{width:200%;height:200%;transform:scale(.5)}}

@@ -1,0 +1,27 @@
+{
+  "name": "loud-thinking",
+  "private": true,
+  "type": "module",
+  "description": "Loud Thinking – an interference figure that anyone can mark (static site, Netlify Functions + Blobs)",
+  "scripts": {
+    "data": "node scripts/build-timeline.mjs",
+    "clean": "node scripts/clean-mac-files.mjs",
+    "dev": "npm run clean && netlify dev",
+    "deploy": "npm run clean && npm run images && npm run data && netlify deploy --prod",
+    "deploy:preview": "npm run clean && npm run images && npm run data && netlify deploy",
+    "images": "node scripts/build-images.mjs",
+    "export-marks": "node scripts/export-marks.mjs",
+    "export-marks:bare": "node scripts/export-marks.mjs --bare"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.7"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.16.2",
+    "sharp": "^0.35.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}
