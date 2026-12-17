@@ -29,6 +29,7 @@ function show(k){
    uncovered from left to right over about two seconds, as if the pen were moving across, then stays. Reduced motion:
    it simply shows. Its alt text and the page title name it throughout. */
 function writeTitle(){var n=0, iv=setInterval(function(){if(window.LT_traces&&LT_traces.write){clearInterval(iv); LT_traces.write();} else if(++n>40) clearInterval(iv);},50);} /* drawn in the marks' own layer (figure.js) */
+var fromPlate=true; /* false only for the cover shown on arrival */
 function open(){back=document.activeElement; cover.hidden=false; cover.classList.remove('out'); document.documentElement.classList.add('covered'); show(0); tracesOn(); writeTitle();
   if(!cover.hasAttribute('tabindex')) cover.setAttribute('tabindex','-1'); try{cover.focus({preventScroll:true});}catch(e){}}
 function close(){
@@ -47,7 +48,9 @@ function onward(){if(RM()){location.href='nonlinear.html'; return;}
   setTimeout(function(){location.href='nonlinear.html';},500);}
 function next(){if(i<pages.length-1) show(i+1); else onward();}
 cover.addEventListener('click',function(ev){
-  if(ev.target.closest('.cskip')){ev.preventDefault(); close(); return;}
+  /* Skip on arrival goes on to the representations, like Continue (17 December 2026, Sarah-Jane); when the cover was
+     reopened from the plate (Introduction, the title), Skip returns to the plate */
+  if(ev.target.closest('.cskip')){ev.preventDefault(); if(fromPlate) close(); else onward(); return;}
   var db=ev.target.closest('.cdotb'); if(db){ev.preventDefault(); show(+db.getAttribute('data-page')); return;}
   if(ev.target.closest('.ctgo')){ev.preventDefault(); close(); return;} /* "Make marks and comments here" (17 December 2026) closes the cover onto the figure */
   if(ev.target.closest('a')) return; /* links inside a page work as links */
@@ -75,5 +78,5 @@ var tlink=document.getElementById('titleLink'); if(tlink) tlink.addEventListener
    for reading). Only an arrival with no particular place asked for: #plate (the figure) and #intro (the cover) stay here. */
 var PHONE_ARRIVAL=!location.hash&&!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)&&Math.min(screen.width,screen.height)<=500;
 if(PHONE_ARRIVAL){location.replace('nonlinear.html');}
-else if(location.hash==='#plate') cover.hidden=true; else open();
+else if(location.hash==='#plate') cover.hidden=true; else {open(); fromPlate=false;}
 })();

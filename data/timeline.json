@@ -1,6 +1,6 @@
 {
   "source": "Relativity_QM_media_theory_timeline_v2.xlsx",
-  "generated": "2026-12-17T12:24:39.723Z",
+  "generated": "2026-12-17T13:24:00.768Z",
   "entries": [
     {
       "id": "relati-1879",
@@ -336,7 +336,8 @@
       "orig": "Understanding Media: The Extensions of Man",
       "eng": null,
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "quantu-1964",
@@ -360,7 +361,8 @@
       "orig": "The Medium is the Massage",
       "eng": null,
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "mcluha-1968",
@@ -416,11 +418,12 @@
       "end": null,
       "strand": "Flusser",
       "type": "Text",
-      "event": "Towards a Philosophy of Photography; Pós-História",
+      "event": "Towards a Philosophy of Photography",
       "orig": "Für eine Philosophie der Fotografie",
       "eng": "1984",
       "note": "Check first-edition dates against Flusser Archive",
-      "provisional": true
+      "provisional": true,
+      "read": true
     },
     {
       "id": "flusse-1985",
@@ -432,7 +435,8 @@
       "orig": "Ins Universum der technischen Bilder",
       "eng": "2011",
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "kittle-1985",
@@ -456,7 +460,8 @@
       "orig": "Grammophon Film Typewriter",
       "eng": "1999",
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "flusse-1987",
@@ -552,7 +557,8 @@
       "orig": null,
       "eng": null,
       "note": "Some sources date the volume 1997; 1996 used here",
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "kittle-2002",
@@ -612,7 +618,8 @@
       "orig": null,
       "eng": null,
       "note": "Agential realism; builds on Bohr",
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "barad-2010",
@@ -672,7 +679,8 @@
       "orig": "Sette brevi lezioni di fisica; La realtà non è come ci appare",
       "eng": "2015; 2016",
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "barad-2014",
@@ -696,7 +704,8 @@
       "orig": "L'ordine del tempo",
       "eng": "2018",
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "rovell-2020",
@@ -708,7 +717,8 @@
       "orig": "Helgoland",
       "eng": "2021",
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "rovell-2023",
@@ -720,7 +730,8 @@
       "orig": "Buchi bianchi",
       "eng": "2023",
       "note": "*arXiv:2306.00842",
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "rovell-2026",
@@ -732,7 +743,8 @@
       "orig": null,
       "eng": "2026",
       "note": "English edition reviewed Sept 2026",
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "wittge-1889",
@@ -756,7 +768,8 @@
       "orig": "Logisch-philosophische Abhandlung",
       "eng": "1922",
       "note": null,
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "wittge-1953",
@@ -832,6 +845,7 @@
       "eng": null,
       "note": null,
       "provisional": false,
+      "read": true,
       "returns": [
         "derrid-1967"
       ]
@@ -846,7 +860,8 @@
       "orig": null,
       "eng": null,
       "note": "Edited volume",
-      "provisional": false
+      "provisional": false,
+      "read": true
     },
     {
       "id": "kirby-1997",
@@ -859,6 +874,45 @@
       "eng": null,
       "note": null,
       "provisional": false
+    },
+    {
+      "id": "flusse-1983-2",
+      "year": 1983,
+      "end": null,
+      "strand": "Flusser",
+      "type": "Text",
+      "event": "Post-History",
+      "orig": "Pós-História",
+      "eng": "2013",
+      "note": null,
+      "provisional": false,
+      "read": true
+    },
+    {
+      "id": "flusse-2002",
+      "year": 2002,
+      "end": null,
+      "strand": "Flusser",
+      "type": "Text",
+      "event": "Writings (ed. Andreas Ströhl)",
+      "orig": null,
+      "eng": null,
+      "note": "A selection of essays, published in English",
+      "provisional": false,
+      "read": true
+    },
+    {
+      "id": "rovell-2009",
+      "year": 2009,
+      "end": null,
+      "strand": "Rovelli",
+      "type": "Text",
+      "event": "The First Scientist: Anaximander and His Legacy",
+      "orig": "Anaximandre de Milet, ou la naissance de la pensée scientifique",
+      "eng": "2016",
+      "note": null,
+      "provisional": false,
+      "read": true
     }
   ],
   "strands": [
@@ -880,7 +934,7 @@
     {
       "name": "Flusser",
       "first": 1920,
-      "last": 1996
+      "last": 2002
     },
     {
       "name": "Kittler",
@@ -937,12 +991,61 @@
     {
       "id": "book-sander-verhaegh-logical-positivism-an-am",
       "book": true,
+      "unread": true,
       "year": 2026,
       "y": 9.5,
       "alt": "Sander Verhaegh, Logical Positivism: An American History (Oxford University Press, 2026)",
       "caption": "Sander Verhaegh, *Logical Positivism: An American History* (Oxford University Press, 2026)\nHow European émigrés (Carnap, Feigl and others) met American pragmatism, both answering changes in physics and psychology, and became the analytic philosophy that still dominates in the US. Uses co-citation data 1890–1979.",
       "url": "https://podcasts.apple.com/gb/podcast/new-books-in-philosophy/id426208821?i=1000806740819",
       "urltext": "New Books in Philosophy, ep. 425 (10 Dec 2026)"
+    },
+    {
+      "id": "book-slavoj-i-ek-quantum-history-a-new-materi",
+      "book": true,
+      "year": 2025,
+      "y": 63.5,
+      "alt": "Slavoj Žižek, Quantum History: A New Materialist Philosophy (Bloomsbury Academic, 2025)",
+      "caption": "Slavoj Žižek, *Quantum History: A New Materialist Philosophy* (Bloomsbury Academic, 2025)"
+    },
+    {
+      "id": "book-sabine-hossenfelder-existential-physics",
+      "book": true,
+      "year": 2022,
+      "y": 18.5,
+      "alt": "Sabine Hossenfelder, Existential Physics: A Scientist’s Guide to Life’s Biggest Questions (Atlantic Books, 2022)",
+      "caption": "Sabine Hossenfelder, *Existential Physics: A Scientist’s Guide to Life’s Biggest Questions* (Atlantic Books, 2022)"
+    },
+    {
+      "id": "book-fritjof-capra-and-pier-luigi-luisi-the-s",
+      "book": true,
+      "year": 2014,
+      "y": 54.5,
+      "alt": "Fritjof Capra and Pier Luigi Luisi, The Systems View of Life: A Unifying Vision (Cambridge University Press, 2014)",
+      "caption": "Fritjof Capra and Pier Luigi Luisi, *The Systems View of Life: A Unifying Vision* (Cambridge University Press, 2014)"
+    },
+    {
+      "id": "book-cameron-j-buckner-from-deep-learning-to",
+      "book": true,
+      "year": 2024,
+      "y": 72.5,
+      "alt": "Cameron J. Buckner, From Deep Learning to Rational Machines: What the History of Philosophy Can Teach Us about the Future of Artificial Intelligence (Oxford University Press, 2024)",
+      "caption": "Cameron J. Buckner, *From Deep Learning to Rational Machines: What the History of Philosophy Can Teach Us about the Future of Artificial Intelligence* (Oxford University Press, 2024)"
+    },
+    {
+      "id": "book-meghan-o-gieblyn-god-human-animal-machin",
+      "book": true,
+      "year": 2021,
+      "y": 36.5,
+      "alt": "Meghan O’Gieblyn, God, Human, Animal, Machine: Technology, Metaphor, and the Search for Meaning (Doubleday, 2021)",
+      "caption": "Meghan O’Gieblyn, *God, Human, Animal, Machine: Technology, Metaphor, and the Search for Meaning* (Doubleday, 2021)"
+    },
+    {
+      "id": "book-donald-d-hoffman-the-case-against-realit",
+      "book": true,
+      "year": 2019,
+      "y": 45.5,
+      "alt": "Donald D. Hoffman, The Case Against Reality: How Evolution Hid the Truth from Our Eyes (Allen Lane, 2019)",
+      "caption": "Donald D. Hoffman, *The Case Against Reality: How Evolution Hid the Truth from Our Eyes* (Allen Lane, 2019)"
     }
   ]
 }

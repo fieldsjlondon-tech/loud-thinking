@@ -122,6 +122,8 @@ const C = {
 // Optional: "Returns to" – earlier entries this one returns to, separated by ; or , – each written as "Thinker year"
 // (e.g. "Derrida 1967") or as an entry id (e.g. "derrid-1967"). Used by the Depth view's re-entry.
 const RET = col('Returns to');
+// Optional: "Read" – yes (or y, x, ✓) beside a text Sarah-Jane has read; it is drawn as a book instead of a square (17 December 2026).
+const READ = col('Read') >= 0 ? col('Read') : col('Read or not');
 for (const [k, i] of Object.entries(C)) if (i < 0) { console.error(`Timeline tab is missing the column for "${k}".`); process.exit(1); }
 
 // Dates the spreadsheet itself flags as uncertain (see its Notes tab, "Confidence").
@@ -145,6 +147,7 @@ tl.slice(1).forEach((r, i) => {
     event: clean(r[C.event]), orig: clean(r[C.orig]), eng: eng == null ? null : String(eng), note: note == null ? null : String(note),
     provisional: !!(note && PROVISIONAL.test(String(note))),
     ...(RET >= 0 && clean(r[RET]) != null ? { returnsRaw: String(clean(r[RET])) } : {}),
+    ...(READ >= 0 && /^(y|yes|x|✓|✔|true|read)$/i.test(String(clean(r[READ]) || '').trim()) ? { read: true } : {}),
   });
 });
 
@@ -189,7 +192,7 @@ const im = sheets['Images'];
 if (im) {
   const ih = (im[0] || []).map((h) => String(h || '').trim().toLowerCase());
   const ic = (l) => ih.indexOf(l.toLowerCase());
-  const I = { year: ic('Year'), strand: ic('Thinker'), height: ic('Height'), file: ic('File'), alt: ic('Alt text'), caption: ic('Caption'), credit: ic('Credit'), links: ic('Links to'), url: ic('Link'), urltext: ic('Link text') };
+  const I = { year: ic('Year'), strand: ic('Thinker'), height: ic('Height'), file: ic('File'), alt: ic('Alt text'), caption: ic('Caption'), credit: ic('Credit'), links: ic('Links to'), url: ic('Link'), urltext: ic('Link text'), read: ic('Read') >= 0 ? ic('Read') : ic('Read or not') };
   let sizes = {}; try { sizes = JSON.parse(readFileSync(join(root, 'site', 'images', 'plate', 'sizes.json'), 'utf8')); } catch {}
   const strandNames = strands.map((x) => x.name);
   im.slice(1).forEach((r, i) => {
@@ -206,7 +209,9 @@ if (im) {
       let bs = clean(r[I.strand]); const bh = clean(r[I.height]);
       if (bs != null) { bs = strands.map((x) => x.name).find((n) => n.toLowerCase() === String(bs).toLowerCase()) || null; }
       if (bs == null && (bh == null || !isFinite(+bh))) { problems.push(`Images row ${row}: a book needs a thinker or a height`); return; }
-      images.push({ id: 'book-' + String(alt).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/-$/, ''), book: true, year, ...(bs ? { strand: bs } : { y: +bh }), alt: String(alt),
+      /* Read: "no" (or "not yet") beside a book not yet read – an outline book; any other book is read – filled (17 December 2026) */
+      const unread = I.read >= 0 && /^(n|no|not yet)$/i.test(String(clean(r[I.read]) || '').trim());
+      images.push({ id: 'book-' + String(alt).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/-$/, ''), book: true, ...(unread ? { unread: true } : {}), year, ...(bs ? { strand: bs } : { y: +bh }), alt: String(alt),
         ...(clean(r[I.caption]) ? { caption: String(clean(r[I.caption])) } : {}), ...(clean(r[I.credit]) ? { credit: String(clean(r[I.credit])) } : {}),
         ...(/^https?:\/\/\S+$/i.test(String(clean(r[I.url]) || '')) ? { url: String(clean(r[I.url])), ...(clean(r[I.urltext]) ? { urltext: String(clean(r[I.urltext])) } : {}) } : {}) });
       return;

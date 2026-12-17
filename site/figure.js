@@ -106,7 +106,7 @@ function buildData(){
   ACC_STR.forEach(function(q,j){var nm=q.data.title; LBY[nm]={name:nm,first:null,last:null,type:EXTRA_TYPES[j%EXTRA_TYPES.length],i:LISTED.length+j,extra:true,q:q}; if(vis[nm]===undefined) vis[nm]=true;});
   var raw=DATA.entries.map(function(e,k){
     var acc=ACCEPTED[e.id]||null;
-    return {id:e.id,year:e.year,end:e.end,strand:e.strand,type:e.type,event:e.event,orig:e.orig,eng:e.eng,note:e.note,returns:e.returns||null,sheet:true,flagged:!!e.provisional,provisional:!!e.provisional&&!acc,accepted:acc};
+    return {id:e.id,year:e.year,end:e.end,strand:e.strand,type:e.type,event:e.event,orig:e.orig,eng:e.eng,note:e.note,returns:e.returns||null,read:!!e.read,sheet:true,flagged:!!e.provisional,provisional:!!e.provisional&&!acc,accepted:acc};
   });
   contrib.forEach(function(r){
     var d=r.data||{}; if(!LBY[d.strand]||!isFinite(+d.year)) return;
@@ -455,12 +455,14 @@ function nodeGlyph(e,x,y){
   var halo=function(r){return '<rect x="'+(x_-r)+'" y="'+(y_-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" fill="#fff"/>';};
   if(e.type==='Other') return halo(7.5)+'<path d="M'+x_+' '+(y_-5.5)+'L'+(x_+5.2)+' '+(y_+4.2)+'L'+(x_-5.2)+' '+(y_+4.2)+'Z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="miter"/>'; /* something else */
   if(e.source) return halo(8)+'<line x1="'+(x_-9)+'" y1="'+y_+'" x2="'+(x_+9)+'" y2="'+y_+'" stroke="#000" stroke-width="1.5"/><line x1="'+x_+'" y1="'+(y_-9)+'" x2="'+x_+'" y2="'+(y_+9)+'" stroke="#000" stroke-width="1.5"/><circle cx="'+x_+'" cy="'+y_+'" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>';
+  /* a text Sarah-Jane has read (the spreadsheet's Read column, 17 December 2026): the closed book, in place of the square */
+  if(e.type==='Text'&&e.read) return halo(8)+'<rect x="'+(x_-4)+'" y="'+(y_-5.5)+'" width="8" height="11" fill="#000"/><path d="M'+(x_-2.2)+' '+(y_-5.5)+'V'+(y_+5.5)+'" stroke="#fff" stroke-width="0.9"/>';
   if(e.type==='Text') return halo(8)+'<rect x="'+(x_-5)+'" y="'+(y_-5)+'" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.5"/>';
   if(e.type==='Death') return halo(8)+'<rect x="'+(x_-5)+'" y="'+(y_-5)+'" width="10" height="10" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="'+(x_-5)+'" y1="'+(y_+5)+'" x2="'+(x_+5)+'" y2="'+(y_-5)+'" stroke="#000" stroke-width="1.5"/>';
   return halo(7.5)+'<circle cx="'+x_+'" cy="'+y_+'" r="4.8" fill="#fff" stroke="#000" stroke-width="1.5"/>';
 }
 function glyphKey(kind,x,y){
-  var e={source:kind==='source',type:kind};
+  var e={source:kind==='source',type:kind==='Read'?'Text':kind,read:kind==='Read'};
   return nodeGlyph(e,x,y);
 }
 function penPath(pts,v,L){
@@ -505,13 +507,14 @@ function keyHasOther(){return ENTRIES.some(function(e){return e.type==='Other';}
 function keyItems(){
   var items=LISTED.map(function(s){return {t:'line',type:s.type,label:s.noline?s.name+' – waves only, '+LABEL[s.type]:s.name+' – '+LABEL[s.type]};})
     .concat(ACC_STR.map(function(q){var x=LBY[q.data.title]; return {t:'line',type:x.type,label:q.data.title+' – '+LABEL[x.type]+' (S'+q.data.n+', added)'};}));
-  return items.concat([{t:'g',k:'source',label:'Birth (source)'},{t:'g',k:'Text',label:'Key text (book, paper)'},{t:'g',k:'Event',label:'Event'}].concat(keyHasOther()?[{t:'g',k:'Other',label:'Something else'}]:[]).concat([{t:'g',k:'Death',label:'Death'},
+  var anyRead=ENTRIES.some(function(e){return e.read;})||IMAGES.some(function(im){return im.book&&!im.unread;}); /* "Read" in the key only once a text is marked read */
+  return items.concat([{t:'g',k:'source',label:'Birth (source)'},{t:'g',k:'Text',label:'Key text (book, paper)'},{t:'g',k:'Read',label:'Book read – hover or tap to read about it',ifRead:1},{t:'g',k:'Event',label:'Event'}].concat(keyHasOther()?[{t:'g',k:'Other',label:'Something else'}]:[]).concat([{t:'g',k:'Death',label:'Death'},
     {t:'prov',label:'Provisional or approximate date – spread, ±'+SPREAD+' years'},{t:'star',label:'Max Born (see hover)'},
     {t:'pen',label:'Mark – a reading, by hand'},
     {t:'arrow',label:'Reading in both directions'},{t:'both',label:'Both notes written'},{t:'ripple',label:'Reading ripples – hairlines'},{t:'note',label:'Note – a reading placed on its own'},
     {t:'qghost',label:'Query – a suggested dot, numbered'},{t:'qadded',label:'Query added – drawn as its kind'},{t:'qwd',label:'Query withdrawn – struck through, kept'},
     {t:'slane',label:'Suggested strand – open, numbered'},
-    {t:'band',label:'Linguistic turn; …and return (shaded)'}].concat(IMAGES.some(function(im){return !im.book;})?[{t:'img',label:'Image – hover or tap to see it'}]:[]).concat(IMAGES.some(function(im){return im.book;})?[{t:'book',label:'Book – hover or tap to read about it'}]:[]).concat([{t:'ret',label:'Returning waves – click a dot that returns to earlier work'},{t:'under',label:'Underprint – the pattern under the previous cut'}])));
+    {t:'band',label:'Linguistic turn; …and return (shaded)'}].concat(IMAGES.some(function(im){return !im.book;})?[{t:'img',label:'Image – hover or tap to see it'}]:[]).concat(IMAGES.some(function(im){return im.book&&im.unread;})?[{t:'bookun',label:'Book not yet read'}]:[]).concat([{t:'ret',label:'Returning waves – click a dot that returns to earlier work'},{t:'under',label:'Underprint – the pattern under the previous cut'}]))).filter(function(it){return !it.ifRead||anyRead;});
 }
 /* ---------- render the whole plate ---------- */
 /* Projection and dark ground: the screen drawing is adjusted; an export is always drawn with the default inks and lines. */
@@ -748,7 +751,7 @@ function renderCore(L,v,opt){
       else if(it.t==='slane') o.push('<line x1="'+x+'" y1="'+(y-3.5)+'" x2="'+(x+30)+'" y2="'+(y-3.5)+'" stroke="'+HAND+'" stroke-width="1" stroke-dasharray="6 4" opacity="0.6"/><text x="'+(x+31)+'" y="'+(y-6)+'" text-anchor="end" font-family="'+SANS+'" font-size="8" fill="'+HAND+'">S1</text>');
       else if(it.t==='qadded') o.push(nodeGlyph({type:'Text'},x+15,y-3.5)+'<text x="'+(x+22)+'" y="'+(y-8)+'" font-family="'+SANS+'" font-size="9" fill="'+HAND+'">Q3</text>');
       else if(it.t==='wonder') o.push('<rect x="'+x+'" y="'+(y-9.5)+'" width="30" height="12" fill="'+HAND+'" fill-opacity="0.3"/><line x1="'+x+'" y1="'+(y-3.5)+'" x2="'+(x+30)+'" y2="'+(y-3.5)+'" '+strokeAttrs('solid')+'/>');
-      else if(it.t==='book') o.push(imageMarker(x+15,y-3.5,{id:'k',alt:'',book:true},true).replace(/<title>.*?<\/title>/,''));
+      else if(it.t==='book'||it.t==='bookun') o.push(imageMarker(x+15,y-3.5,{id:'k',alt:'',book:true,unread:it.t==='bookun'},true).replace(/<title>.*?<\/title>/,''));
       else if(it.t==='img') o.push(imageMarker(x+15,y-3.5,{id:'k',alt:''},true).replace(/<title>.*?<\/title>/,''));
       else if(it.t==='ret') o.push('<path d="'+arcL(x+24,y-3.5,6)+arcL(x+24,y-3.5,11)+arcL(x+24,y-3.5,16)+'" fill="none" stroke="#000" stroke-width="'+f2(RING_W*1.6)+'"/><circle cx="'+(x+24)+'" cy="'+(y-3.5)+'" r="2" fill="#000"/>');
       else if(it.t==='band') o.push('<rect x="'+x+'" y="'+(y-9)+'" width="30" height="11" fill="#000" fill-opacity="0.15"/>');
@@ -2410,7 +2413,9 @@ function imageMarker(x,y,im,exp){
   /* a book of the editor's (17 December 2026): a small closed book in print ink, its spine on the left – a text, like the
      strands' squares, but off any strand */
   if(im.book) return '<g'+(exp?'':' data-image="'+esc(im.id)+'" tabindex="0" role="button" aria-label="Book: '+esc(im.alt)+'" class="imk"')+'>'+(exp?'<title>Book: '+esc(im.alt)+'</title>':'')+
-    '<rect x="'+f2(x-7)+'" y="'+f2(y-7)+'" width="14" height="14" fill="#fff" fill-opacity="0.85"/><rect x="'+f2(x-4)+'" y="'+f2(y-5.5)+'" width="8" height="11" fill="#000"/><path d="M'+f2(x-2.2)+' '+f2(y-5.5)+'V'+f2(y+5.5)+'" stroke="#fff" stroke-width="0.9"/></g>';
+    '<rect x="'+f2(x-7)+'" y="'+f2(y-7)+'" width="14" height="14" fill="#fff" fill-opacity="0.85"/>'+(im.unread? /* not yet read: the book in outline (17 December 2026) */
+      '<rect x="'+f2(x-3.6)+'" y="'+f2(y-5.1)+'" width="7.2" height="10.2" fill="#fff" stroke="#000" stroke-width="1.1"/><path d="M'+f2(x-1.6)+' '+f2(y-5.1)+'V'+f2(y+5.1)+'" stroke="#000" stroke-width="0.9"/></g>':
+      '<rect x="'+f2(x-4)+'" y="'+f2(y-5.5)+'" width="8" height="11" fill="#000"/><path d="M'+f2(x-2.2)+' '+f2(y-5.5)+'V'+f2(y+5.5)+'" stroke="#fff" stroke-width="0.9"/></g>');
   var a=5, b=2, d='M'+f2(x-a)+' '+f2(y-b)+'V'+f2(y-a)+'H'+f2(x-b)+'M'+f2(x+b)+' '+f2(y-a)+'H'+f2(x+a)+'V'+f2(y-b)+'M'+f2(x+a)+' '+f2(y+b)+'V'+f2(y+a)+'H'+f2(x+b)+'M'+f2(x-b)+' '+f2(y+a)+'H'+f2(x-a)+'V'+f2(y+b);
   return '<g'+(exp?'':' data-image="'+esc(im.id)+'" tabindex="0" role="button" aria-label="Image: '+esc(im.alt)+'" class="imk"')+'>'+(exp?'<title>Image: '+esc(im.alt)+'</title>':'')+
     '<rect x="'+f2(x-7)+'" y="'+f2(y-7)+'" width="14" height="14" fill="#fff" fill-opacity="0.85"/><path d="'+d+'" fill="none" stroke="#000" stroke-width="1.4"/></g>';
