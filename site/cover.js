@@ -22,7 +22,7 @@ function show(k){
   cover.classList.toggle('texty',i>0); /* the marks step back while a page of writing is showing (22 November 2026) */
   pages.forEach(function(p,n){p.classList.toggle('on',n===i); p.setAttribute('aria-hidden',String(n!==i));});
   if(dots) [].forEach.call(dots.children,function(d,n){d.firstChild.classList.toggle('on',n===i); if(n===i) d.setAttribute('aria-current','page'); else d.removeAttribute('aria-current');});
-  var nx=cover.querySelector('.cnext'); if(nx) nx.textContent=i<pages.length-1?'Continue →':'Enter the figure →';
+  var nx=cover.querySelector('.cnext'); if(nx) nx.textContent='Continue →';
   var st=cover.querySelector('.cstatus'); if(st) st.textContent='Page '+(i+1)+' of '+pages.length;
 }
 /* the title writes itself on (23 November 2026, Sarah-Jane's choice): each time the cover opens, her drawn title is
@@ -38,7 +38,14 @@ function close(){
   cover.classList.add('out'); setTimeout(function(){cover.hidden=true; cover.classList.remove('out'); tracesOff(); restore();},800);
 }
 function restore(){var b=back; back=null; if(b&&b.focus&&document.contains(b)&&b!==document.body) try{b.focus({preventScroll:true});}catch(e){}}
-function next(){if(i<pages.length-1) show(i+1); else close();}
+/* the way on from the last page leads to the non-linear versions; the plate comes last, reached from there or by the
+   cover's own "Make marks and comments here" (17 December 2026, Sarah-Jane: "finally the visitor gets to see what's
+   forming them"). Skip and Escape still close onto the plate. */
+/* the cover stays over the plate while it goes (the plate showed for a moment otherwise): only its contents fade, to white */
+function onward(){if(RM()){location.href='nonlinear.html'; return;}
+  [].forEach.call(cover.children,function(c){c.style.transition='opacity .5s'; c.style.opacity=0;});
+  setTimeout(function(){location.href='nonlinear.html';},500);}
+function next(){if(i<pages.length-1) show(i+1); else onward();}
 cover.addEventListener('click',function(ev){
   if(ev.target.closest('.cskip')){ev.preventDefault(); close(); return;}
   var db=ev.target.closest('.cdotb'); if(db){ev.preventDefault(); show(+db.getAttribute('data-page')); return;}

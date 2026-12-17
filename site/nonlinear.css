@@ -10,3 +10,4 @@
 /* every frame square; each picture centred in its frame (17 December 2026, Sarah-Jane) – see html.embed in nl-common.css */
 @media (max-width:640px){.nlgrid{grid-template-columns:1fr;gap:26px}.nlframe iframe{width:200%;height:200%;transform:scale(.5)}}
 .nlname{text-align:center}
+.nlgo{text-align:right;max-width:none}

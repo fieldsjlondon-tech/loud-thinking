@@ -49,7 +49,7 @@ function cutWords(c){
     '; '+(c.ripples==='off'?'readings send out no ripples':'ripples from '+RIPPLES[c.ripples]+', up to ±'+c.reach+' years');
 }
 function caption(){
-  return 'Wave form is a declared figure for co-presence, not a physical model. This is a representation made under the cut stated here – '+cutWords()+' – and it changes when the cut changes. It does not mirror relations fixed before it was drawn. Marks are attributed readings, each recording the cut it was made under; readings also send out ripples. Spread sources are provisional dates. Wondering marks – washes of the hand’s ink over a span of years – are gaps, not readings, and send out no ripples.'+(under?' Printed faintly beneath is the pattern under the previous cut – '+cutWords(under.cut)+'.':'')+(MARKS_WORDS[MARKS]?' Showing '+MARKS_WORDS[MARKS]+'.':'')+' The diffraction figure follows Barad (2007).';
+  return 'Wave form is a declared figure for co-presence, not a physical model. This is a representation made under the cut stated here – '+cutWords()+' – and it changes when the cut changes. It does not mirror relations fixed before it was drawn. Marks are attributed readings, each recording the cut it was made under; readings also send out ripples. Spread sources are provisional dates. Wondering marks – washes of the hand’s ink over a span of years – are gaps, not readings, and send out no ripples.'+(under?' Printed faintly beneath is the pattern under the previous cut – '+cutWords(under.cut)+'.':'')+(MARKS_WORDS[MARKS]?' Showing '+MARKS_WORDS[MARKS]+'.':'')+'';
 }
 var SANS='Helvetica Neue, Helvetica, Arial, sans-serif', SERIF='Iowan Old Style, Palatino Linotype, Palatino, Book Antiqua, Georgia, serif';
 var SW=0.75, RING_W=0.55, DBL_W=0.3, DBL_G=0.9, PEN_W=2.3;
@@ -60,7 +60,7 @@ var INK='#000', HAND='#7A1F1F', PEN_C=HAND, C_HEAD=INK;
 var MARK_OP=0.85, WASH_OP=0.3; /* the hand's strength: marks, and wondering washes – shared by the plate and the cover's traces (22 Nov 2026) */
 function penC(){return HAND;}
 var WORK_TITLE='Loud Thinking';
-var BARAD_LINE='The diffraction figure follows Barad (2007).';
+var BARAD_LINE=''; /* the Barad credit line removed from the page and the exports (17 December 2026, Sarah-Jane) */
 var TYPES={'Relativity':'solid','Quantum mechanics':'dashed','McLuhan':'dotted','Flusser':'dashdot','Kittler':'double','Rovelli':'longdash','Barad':'dashdotdot','Wittgenstein':'longshort','Derrida':'threedot','Kirby':'threedash'};
 var SHORT={'Relativity':'Relativity','Quantum mechanics':'Quantum','McLuhan':'McLuhan','Flusser':'Flusser','Kittler':'Kittler','Rovelli':'Rovelli','Barad':'Barad','Wittgenstein':'Wittgenstein','Derrida':'Derrida','Kirby':'Kirby'};
 var DASH={solid:'',dashed:'4.5 3',dotted:'1 2.6',dashdot:'7 2.6 1.2 2.6',double:'',longdash:'13 4.5',dashdotdot:'8 2.4 1.2 2.4 1.2 2.4',longshort:'10 2.4 3 2.4',threedot:'1 1.6 1 1.6 1 4.5',threedash:'2.4 1.6 2.4 1.6 2.4 5'};
@@ -347,13 +347,13 @@ function pageText(){
   var st=document.getElementById('statement'), paras=[], sign='', note='';
   if(st) [].forEach.call(st.querySelectorAll('p'),function(p){if(p.classList.contains('signoff')) sign=p.textContent.trim(); else if(p.classList.contains('snote')) note=p.textContent.replace(/\s+/g,' ').trim(); else paras.push(p.textContent.replace(/\s+/g,' ').trim());});
   var sl=document.getElementById('slink'), more=sl?sl.textContent.replace(/\s+/g,' ').trim():'';
-  return {title:TITLE,titleCorrectedFrom:TITLE_OLD||undefined,credit:BARAD_LINE,statement:paras,note:note||undefined,signoff:sign,more:more?MORE_URL:undefined,view:MARKS==='all'?'everyone’s marks':MARKS==='mine'?'your marks only (made in this browser)':'no marks'};
+  return {title:TITLE,titleCorrectedFrom:TITLE_OLD||undefined,credit:BARAD_LINE||undefined,statement:paras,note:note||undefined,signoff:sign,more:more?MORE_URL:undefined,view:MARKS==='all'?'everyone’s marks':MARKS==='mine'?'your marks only (made in this browser)':'no marks'};
 }
 function tokensOf(p){var out=[]; [].forEach.call(p.childNodes,function(n){var it=n.nodeName==='I', em=n.nodeName==='EM'; String(n.textContent).replace(/\s+/g,' ').split(' ').forEach(function(w){if(w) out.push({w:w,i:it,em:em});});}); return out;} /* i: a title (serif italic); em: emphasis (italic in the sentence's own sans) */
 function wrapTokens(tks,max){var lines=[],cur=[],len=0; tks.forEach(function(t){if(len&&len+1+t.w.length>max){lines.push(cur);cur=[];len=0;} cur.push(t); len+=(len?1:0)+t.w.length;}); if(cur.length) lines.push(cur); return lines;}
 function exportLines(max){
   var out=[], st=document.getElementById('statement');
-  out.push({t:[{w:BARAD_LINE,i:false}].concat(MARKS==='all'?[]:[{w:'Showing '+(MARKS==='mine'?'your marks only – those made in this browser.':'no marks.'),i:false}]),small:true});
+  if(BARAD_LINE||MARKS!=='all') out.push({t:(BARAD_LINE?[{w:BARAD_LINE,i:false}]:[]).concat(MARKS==='all'?[]:[{w:'Showing '+(MARKS==='mine'?'your marks only – those made in this browser.':'no marks.'),i:false}]),small:true});
   if(st) [].forEach.call(st.querySelectorAll('p'),function(p,pi){
     if(p.classList.contains('signoff')){out.push({t:[{w:p.textContent.trim(),i:false}],right:true,gap:6});return;}
     wrapTokens(tokensOf(p),max).forEach(function(ln,li){out.push({t:ln,gap:li===0?10:0});});
@@ -2110,12 +2110,16 @@ window.LT_traces=(function(){
     if(k2===key) return; key=k2;
     /* the plate's drawing area and the writing's page, each fitted (whole, centred) into the screen */
     var bv=LY?baseView(LY):null, px0=LY?PX(X0,bv,LY):0, px1=LY?PX(X1,bv,LY):1, py0=LY?PY(0,bv,LY):0, py1=LY?PY(H,bv,LY):1;
-    function fit(x0,y0,w,h){var k=Math.min(vw/w,vh/h)*0.96; return {k:k,ox:(vw-w*k)/2-x0*k,oy:(vh-h*k)/2-y0*k};}
-    var fp=fit(px0,py0,px1-px0,py1-py0), th=(tinner&&tinner.offsetHeight)||TW*1.2, ft=fit(0,0,TW,th);
+    function fit(x0,y0,w,h,H){H=H||vh; var k=Math.min(vw/w,H/h)*0.96; return {k:k,ox:(vw-w*k)/2-x0*k,oy:(H-h*k)/2-y0*k};}
+    /* the plate is pulled in above the title and "research, performed", so nothing lies under the writing (17 December 2026,
+       Sarah-Jane – replaces the white edge round the words) */
+    var tblk=document.querySelector('.cover .ctp .ctblock'), tbb=tblk&&tblk.getBoundingClientRect(), hbb=host.getBoundingClientRect(), PH=vh;
+    if(tbb&&tbb.height&&tbb.top-hbb.top>vh*0.45) PH=tbb.top-hbb.top-12;
+    var fp=fit(px0,py0,px1-px0,py1-py0,PH), th=(tinner&&tinner.offsetHeight)||TW*1.2, ft=fit(0,0,TW,th);
     var o=[];
     if(LY){var pw=(px1-px0)*fp.k, S=Math.max(44,pw*0.11);
       covImgs().sort(function(a,b){return order.indexOf(a.id)-order.indexOf(b.id);}).forEach(function(im){var p=imgXY(im), cx=PX(p[0],bv,LY)*fp.k+fp.ox, cy=PY(p[1],bv,LY)*fp.k+fp.oy, sc=S/Math.max(im.w,im.h), w=im.w*sc, h=im.h*sc, mv=moved[im.id]||[0,0];
-        o.push('<image class="cimg" data-id="'+esc(im.id)+'" href="'+esc(covSrc(im))+'"'+(im.still?' data-gif="'+esc(im.src)+'"':'')+' x="'+f2(Math.min(Math.max(4,cx-w/2+mv[0]),vw-w-4))+'" y="'+f2(Math.min(Math.max(4,cy-h/2+mv[1]),vh-h-4))+'" width="'+f2(w)+'" height="'+f2(h)+'" preserveAspectRatio="xMidYMid meet"/>');});}
+        o.push('<image class="cimg" data-id="'+esc(im.id)+'" href="'+esc(covSrc(im))+'"'+(im.still?' data-gif="'+esc(im.src)+'"':'')+' x="'+f2(Math.min(Math.max(4,cx-w/2+mv[0]),vw-w-4))+'" y="'+f2(Math.min(Math.max(4,cy-h/2+mv[1]),(mv[1]?vh:PH)-h-4))+'" width="'+f2(w)+'" height="'+f2(h)+'" preserveAspectRatio="xMidYMid meet"/>');});}
     list.forEach(function(st){var P, f;
       if(isText(st)){f=ft; P=st.pts;}
       else{f=fp;

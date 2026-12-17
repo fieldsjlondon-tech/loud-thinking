@@ -8,7 +8,7 @@
    on top. Reduced motion: drawn settled, nothing moves. Reads timeline.json and /api/records; stores and sends nothing. */
 (function(){
 'use strict';
-var HAND='#7A1F1F', NS='http://www.w3.org/2000/svg', W=960, L=96, R=16, TOP=14, AX=34, Y0=1879, Y1=new Date().getFullYear(), fig=document.getElementById('sfig'), sum=document.getElementById('ssum');
+var HAND='#7A1F1F', NS='http://www.w3.org/2000/svg', W=960, L=96, R=16, TOP=14, AX=34, Y0=1879, Y1=new Date().getFullYear(), fig=document.getElementById('sfig'), sum=null;
 var STILL=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches), SANS='Helvetica Neue, Arial, sans-serif';
 var HMAX=120, HMIN=9, PRESS=0.74; /* the newest layer's depth, the thinnest an old one gets, and how much each newer layer presses the ones below */
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -84,7 +84,7 @@ function build(all){
     list.forEach(function(g,j){g.style.opacity=0; g.style.transform='translateY(-14px)'; g.style.transition='opacity .7s ease, transform .9s ease';
       setTimeout(function(){g.style.opacity=1; g.style.transform='';},120+j*(first?Math.min(160,2400/list.length):0));});}
   first=false;
-  sum.textContent=n+' layer'+(n===1?'':'s')+' of marking – '+marksAll+' mark'+(marksAll===1?'':'s')+' on the plate, from '+nice(days[0])+' to '+nice(days[n-1])+'. Click a mark to read it, or a layer for its day.';
+  /* no summary line beneath the picture (17 December 2026, Sarah-Jane) */
 }
 function nm(e){return e.strand+' '+e.year+(e.orig||e.event?' – '+(e.orig||e.event):'');}
 function readMark(r){var d=r.data, A=d.from&&E[d.from], B=d.to&&E[d.to], kind=d.form==='note'?'Note':d.form==='wonder'?'Wondering mark':'Mark';
