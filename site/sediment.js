@@ -8,7 +8,7 @@
    on top. Reduced motion: drawn settled, nothing moves. Reads timeline.json and /api/records; stores and sends nothing. */
 (function(){
 'use strict';
-var HAND='#7A1F1F', NS='http://www.w3.org/2000/svg', W=960, L=96, R=16, TOP=14, AX=34, Y0=1879, Y1=new Date().getFullYear(), fig=document.getElementById('sfig'), sum=null;
+var HAND='#7A1F1F', NS='http://www.w3.org/2000/svg', W=960, L=176, R=16, TOP=14, AX=34, Y0=1879, Y1=new Date().getFullYear(), fig=document.getElementById('sfig'), sum=null;
 var STILL=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches), SANS='Helvetica Neue, Arial, sans-serif';
 var HMAX=120, HMIN=9, PRESS=0.74; /* the newest layer's depth, the thinnest an old one gets, and how much each newer layer presses the ones below */
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -33,8 +33,9 @@ Promise.all([fetch('timeline.json').then(function(r){return r.json();}),fetchRec
   build(a[1]); setInterval(function(){fetchRecs().then(build);},60000);
 });
 function build(all){
-  /* plate marks only: lines and notes with points (marks on the writing have no year; connections have no points of their own) */
-  var recs=all.filter(function(r){var d=r.data; return r.kind==='mark'&&!r.deleted&&!r.hidden&&d&&r.created&&d.surface!=='text'&&d.form!=='link'&&Array.isArray(d.pts)&&d.pts.length;})
+  /* lines and notes with points, on the plate and on the writing (connections have no points of their own). Marks on the
+     writing have a day but no year: they sit in their day's layer, beside its date (17 December 2026, Sarah-Jane) */
+  var recs=all.filter(function(r){var d=r.data; return r.kind==='mark'&&!r.deleted&&!r.hidden&&d&&r.created&&d.form!=='link'&&Array.isArray(d.pts)&&d.pts.length;})
     .sort(function(x,y){return String(x.created).localeCompare(String(y.created));});
   fig.innerHTML=''; if(!recs.length){fig.textContent='No marks yet.'; return;}
   var days=[], byDay={}; recs.forEach(function(r){var k=dayOf(r.created); if(!byDay[k]){byDay[k]=[]; days.push(k);} byDay[k].push(r);});
@@ -60,7 +61,18 @@ function build(all){
     if(h>=13){var lb=el('text',{x:L-8,y:top+Math.min(h/2+4,15),'text-anchor':'end','font-size':h>=30?11:9,'font-family':SANS},g); lb.textContent=nice(day).replace(/ \d{4}$/,'');}
     var inner=el('g',{'clip-path':'url(#'+cid+')'},g), k=h/PH; /* how far this layer presses the plate's depth */
     function LY(py){return top+Math.max(0,Math.min(PH,py))*k;}
-    byDay[day].forEach(function(r){var d=r.data, P=d.pts; marksAll++;
+    /* notes last, so a note's diamond lies on top of any line beside it and is the thing a click finds (17 December 2026:
+       a reply line drawn over note 2 kept opening instead of it) */
+    var onText=byDay[day].filter(function(r){return r.data.surface==='text';});
+    if(onText.length){ /* the day's marks on the writing, a small cluster in the margin to the left of the date */
+      var cx0=8, cx1=L-66, sz=Math.max(1.6,Math.min(4.5,h/5)), st=sz*2.6, cols=Math.max(1,Math.floor((cx1-cx0)/st)), rows=Math.ceil(onText.length/cols);
+      var sy=Math.min(st,(h-4)/Math.max(1,rows)), y0c=top+2+sy/2+Math.max(0,(h-4-rows*sy)/2);
+      onText.forEach(function(r,q){var d=r.data, px=cx1-(q%cols)*st-sz, py=y0c+Math.floor(q/cols)*sy, tg=el('g',{'data-rd':'1'},g); marksAll++;
+        if(d.form==='note') el('path',{d:'M'+px+' '+(py-sz)+'L'+(px+sz)+' '+py+'L'+px+' '+(py+sz)+'L'+(px-sz)+' '+py+'Z',fill:'#fff',stroke:HAND,'stroke-width':1},tg);
+        else el('path',{d:'M'+(px-sz)+' '+(py+sz*0.4)+'Q'+px+' '+(py-sz)+' '+(px+sz)+' '+(py+sz*0.4),fill:'none',stroke:HAND,'stroke-width':h>=30?1.4:1,'stroke-linecap':'round'},tg);
+        var ht=el('circle',{cx:px,cy:py,r:Math.max(4,sz*1.4),fill:'transparent'},tg); ht.style.cursor='pointer';
+        tg.addEventListener('click',function(ev){ev.stopPropagation(); showTip(readMark(r),ev.clientX,ev.clientY);});});}
+    byDay[day].filter(function(r){return r.data.surface!=='text';}).sort(function(x,y){return (x.data.form==='note')-(y.data.form==='note');}).forEach(function(r){var d=r.data, P=d.pts; marksAll++;
       var mg=el('g',{'data-rd':'1',tabindex:'-1'},inner);
       /* ripples: from each dot the mark is joined to, rings set into the layer (wide across the years, pressed flat in depth) */
       [d.from,d.to].forEach(function(id){var e=id&&E[id]; if(!e) return; var cx=X(e.year), cy=LY(lane[e.strand]);
@@ -88,7 +100,7 @@ function build(all){
 }
 function nm(e){return e.strand+' '+e.year+(e.orig||e.event?' – '+(e.orig||e.event):'');}
 function readMark(r){var d=r.data, A=d.from&&E[d.from], B=d.to&&E[d.to], kind=d.form==='note'?'Note':d.form==='wonder'?'Wondering mark':'Mark';
-  var html='<div class="ty">'+esc(kind)+' · '+esc(r.author||'Anonymous')+' · '+esc(new Date(r.created).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'</div>';
+  var html='<div class="ty">'+esc(kind)+(d.surface==='text'?' on the writing':'')+' · '+esc(r.author||'Anonymous')+' · '+esc(new Date(r.created).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'</div>';
   if(A&&B) html+='<div class="tn">'+esc(nm(A))+'<br>↔ '+esc(nm(B))+'</div>'; else if(A||B) html+='<div class="tn">On '+esc(nm(A||B))+'</div>';
   if(d.fwd) html+='<div class="te">'+(A&&B?esc(A.strand+' '+A.year+' → '+B.strand+' '+B.year)+': ':'→ ')+words(d.fwd)+'</div>';
   if(d.back) html+='<div class="te">'+(A&&B?esc(B.strand+' '+B.year+' → '+A.strand+' '+A.year)+': ':'← ')+words(d.back)+'</div>';

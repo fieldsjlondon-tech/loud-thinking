@@ -18,5 +18,5 @@ html.embed .nlfig{margin:0}
 .nl .nltitle,.nl .rsub{text-align:center;max-width:none}
 /* shown small, each picture sits in the middle of its tile, not at the top (17 December 2026) */
 html.embed,html.embed body{height:100%;margin:0}
-html.embed body{display:flex;flex-direction:column;justify-content:center}
+html.embed body{display:block}
 html.embed .nl{width:100%}

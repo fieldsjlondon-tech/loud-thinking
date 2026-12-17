@@ -87,3 +87,4 @@ html:not(.embed):not(.rphone) .rfig{margin:40px 0 44px}
 .rkey{display:none}
 .rsum{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 .rsub{text-align:center;max-width:none} /* title centred, as on the other versions (17 December 2026) */
+html.embed,html.embed body{height:100%;margin:0}
